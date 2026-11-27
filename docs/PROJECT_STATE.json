@@ -4,7 +4,7 @@
   "repository": "D1traverser-debug/game",
   "checkpoint": "EXACT_PROTOTYPE_BASELINE_CAPTURED",
   "status": "NOT_READY",
-  "updated_at": "2026-11-16",
+  "updated_at": "2026-11-27",
   "scope": {
     "hero": "Reginald",
     "map": "Verdant Meadow",
@@ -38,5 +38,18 @@
     "Human owner playtest not performed"
   ],
   "next_action": "Audit committed index.html against the requirements and source references; create root-cause records and architecture comparison before the next major implementation.",
-  "caos_boundary": "CAOS parent assets and repository are read-only; no modifications authorized or performed."
+  "caos_boundary": "CAOS parent assets and repository are read-only; no modifications authorized or performed.",
+  "external_case_research": {
+    "status": "RESEARCH_ONLY_NOT_ADOPTED",
+    "recorded_at": "2026-11-27",
+    "index": "docs/case-studies/README.md",
+    "cases": [
+      "docs/case-studies/cloud-pass.md",
+      "docs/case-studies/ebb.md"
+    ],
+    "gameplay_code_changed": false,
+    "release_status_changed": false,
+    "performance_verified": false,
+    "source": "Owner-shared URLs plus independently read public case pages and MengTo open-source Skills"
+  }
 }

@@ -43,5 +43,12 @@ If the repository head, state file, and handoff disagree, stop and reconcile the
 - Never overwrite the only known-good artifact without preserving a versioned rollback point.
 - When interrupted after a GitHub write, read the target branch/file before retrying.
 
+## External case-study research recorded (2026-11-27, docs-only)
+
+- External case index: `docs/case-studies/README.md`. The two owner-shared cases are `cloud-pass.md` and `ebb.md` in that directory.
+- These references are **RESEARCH_ONLY / NOT_ADOPTED** and are distinct from the original-game fidelity register `docs/REFERENCE_RESEARCH.md`.
+- Neither the root `index.html` nor the game's gameplay, performance or release status was modified/verified by this documentation commit. Conversation-produced v6.x HTML is not automatically the GitHub `main` baseline.
+- If the next request is about visuals, performance or architecture, consult relevant case source/negative-transfer conditions, but choose methods only through the existing project-local CAOS comparison and target-game experiments.
+
 ## Next action
 Perform the full source-grounded audit of the current `index.html` against the requirements and original-game references. Reclassify the baseline QA claims, identify shared root causes at L0–L5, compare architecture alternatives, then implement a test-first vertical slice for the highest-impact gameplay loop. Keep project status `NOT_READY`.

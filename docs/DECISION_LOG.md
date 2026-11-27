@@ -31,3 +31,9 @@
 ## D-006 — Architecture not yet frozen (OPEN)
 - Canvas 2D, WebGL/Three.js, and hybrid options require a comparative experiment against fidelity, performance, single-file packaging, asset cost, and mobile support.
 - Do not prematurely rewrite the whole game before the comparison.
+
+## D-007 — External professional examples are research inputs, not architectural authority (ACCEPTED RESEARCH BOUNDARY, 2026-11-27)
+- Two owner-shared examples (Cloud Pass, EBB) are preserved at `docs/case-studies/README.md` with case-specific original links, source verification levels, implementation insights and counterexamples.
+- **No game implementation, engine choice, 3D renderer migration, performance target, source-game mechanic or release readiness decision is adopted by this record.**
+- To adopt a technique, run a scoped playable same-scene experiment, compare effects and costs, then record a separate evidence-based decision plus regression/rollback.
+- Avoid mixing visual inspiration with the original Spell Brigade mechanic/reference authority; see `docs/REFERENCE_RESEARCH.md`.

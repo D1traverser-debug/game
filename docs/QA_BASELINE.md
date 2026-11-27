@@ -48,3 +48,7 @@ These are useful component/integration probes, not full product acceptance.
 - Full-run acceptance must be completed by a human or an independently controlled player agent without debug APIs.
 - Save acceptance must close and reopen the actual file in at least two supported browsers.
 - Benchmark at fixed device/browser/resolution and repeat at least five times; report average and p95 frame time.
+
+## 2026-11-27 documentation-only reference update
+
+Two external visual/gameplay case studies (Cloud Pass and EBB) were added under `docs/case-studies/`. **No executable, game balance, QA test, browser GPU measurement, save behavior, or release artifact was changed or newly verified by this update.** All baseline acceptance failures and `NOT_TESTED` statuses above remain unchanged. The cases' claimed performance/size cannot serve as a benchmark for this game.

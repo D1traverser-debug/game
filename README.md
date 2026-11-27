@@ -26,5 +26,10 @@
 ## Development
 The root `index.html` is the current single-file prototype and current runnable artifact. Future engineering may use modular source and automated build tooling, but the release gate must produce and verify one self-contained `index.html`. Any refactor must preserve the single-file delivery contract.
 
+
+## Professional external reference cases (research, not adopted)
+
+Owner-shared case studies are kept separately from original-game source fidelity: [case index](docs/case-studies/README.md), [Cloud Pass](docs/case-studies/cloud-pass.md) and [EBB](docs/case-studies/ebb.md). These are provenance and transfer hypotheses, not proof of performance, accepted game mechanisms or a renderer replacement decision.
+
 ## Release rule
 Do not mark the project READY until the complete acceptance matrix is passed against the exact release artifact, including real player-driven full-run completion, genuine boss combat, save/reload, desktop and mobile input, performance, visual review, and independent acceptance. See `docs/RELEASE_GATES.md`.
