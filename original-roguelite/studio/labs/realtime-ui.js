@@ -177,6 +177,7 @@ function syncHud(){
   $("clock").textContent=(LAB_SECONDS-(sim?.time??0)).toFixed(1);
   $("hp").textContent=sim?Math.ceil(sim.player.hp):100;
   $("kills").textContent=sim?.kills??0;
+  $("shots").textContent=sim?.metrics.shots??0;
   $("anchors").textContent=sim?.anchors.length??0;
   $("links").textContent=sim?.metrics.links??0;
   $("notice").textContent=sim?.paused?"已暂停 · 按 Esc 继续":
