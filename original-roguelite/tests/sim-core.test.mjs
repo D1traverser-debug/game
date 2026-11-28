@@ -42,3 +42,7 @@ test("time formatting is stable", () => {
   assert.equal(formatTime(0), "00:00");
   assert.equal(formatTime(65.9), "01:05");
 });
+test("degenerate triangle never contains arbitrary points", () => {
+  const a = { x: 0, z: 0 }, b = { x: 1, z: 1 }, c = { x: 2, z: 2 };
+  assert.equal(pointInTriangle(50, -20, a, b, c), false);
+});

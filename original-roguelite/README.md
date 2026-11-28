@@ -2,10 +2,10 @@
 
 **Working codename:** ASTRA  
 **Project status:** Foundation / pre-production  
-**Development branch:** \`original-roguelite/foundation\`  
+**Development branch:** `original-roguelite/foundation`  
 **Parent governance:** CAOS principles applied read-only. The CAOS system, repository, prompts, branches, Skills and configuration are out of scope and must not be modified.
 
-ASTRA is a separate, browser-first original 2.5D action roguelite. It is not a remake, reskin, or continuation of the existing game project. The existing \`main\` branch and its game files remain untouched.
+ASTRA is a separate, browser-first original 2.5D action roguelite. It is not a remake, reskin, or continuation of the existing game project. The existing `main` branch and its game files remain untouched.
 
 ## Current product hypothesis
 
@@ -34,4 +34,4 @@ The working art direction is a floating observatory: pale stone, patinated teal 
 
 ## Run status
 
-No playable build is declared in this foundation commit. A build is only considered playable after the browser test and acceptance evidence in \`docs/QUALITY_GATES.md\` are recorded.
+No playable build is declared in this foundation commit. A build is only considered playable after the browser test and acceptance evidence in `docs/QUALITY_GATES.md` are recorded.

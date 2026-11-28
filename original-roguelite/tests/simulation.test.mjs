@@ -70,3 +70,31 @@ test("run ends after the trial duration", () => {
   assert.equal(sim.ended, true);
   assert.equal(sim.won, true);
 });
+test("horizontal dash preserves a zero vertical-plane component", () => {
+  const sim = new Simulation(7);
+  sim.start();
+  sim.step(1 / 60, { moveX: 1, moveZ: 0, aimX: 1, aimZ: 0, dashPressed: true });
+  assert.ok(sim.player.x > 0);
+  assert.equal(sim.player.z, 0);
+});
+
+test("a dead enemy cannot award a second kill", () => {
+  const sim = new Simulation(8);
+  sim.start();
+  const enemy = sim.enemies[0];
+  enemy.hp = 1;
+  assert.equal(sim._damageEnemy(enemy, 2, enemy.x, enemy.z), true);
+  assert.equal(sim._damageEnemy(enemy, 2, enemy.x, enemy.z), false);
+  assert.equal(sim.kills, 1);
+});
+
+test("wisp attack has a visible windup state before damage", () => {
+  const sim = new Simulation(9);
+  sim.start();
+  sim.enemies = [sim.enemies[0]];
+  const wisp = sim.enemies[0];
+  wisp.x = 0.5; wisp.z = 0; wisp.attackCooldown = 0; wisp.mode = "move";
+  sim.step(1 / 60, {});
+  assert.equal(wisp.mode, "windup");
+  assert.ok(wisp.windup > 0);
+});

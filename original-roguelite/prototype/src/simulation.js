@@ -63,6 +63,7 @@ export class Simulation {
     dt = Math.min(dt, 1 / 30);
     this.time += dt;
     this._updatePlayer(dt, input);
+    this.lastDamageNotice = Math.max(0, this.lastDamageNotice - dt);
     this._updateProjectiles(dt);
     this._updateEnemies(dt);
     this._updateAnchors(dt);
@@ -91,7 +92,7 @@ export class Simulation {
       const aim = normalize2D((input.aimX ?? p.x) - p.x, (input.aimZ ?? p.z) - p.z);
       const dir = Math.hypot(move.x, move.z) > 0 ? move : aim;
       p.dashX = dir.x || 0;
-      p.dashZ = dir.z || 1;
+      p.dashZ = dir.z;
       p.dashTimer = 0.17;
       p.dashCooldown = 1.05;
       p.invuln = 0.23;
@@ -138,6 +139,7 @@ export class Simulation {
       let consumed = false;
       if (shot.owner === "player") {
         for (const enemy of this.enemies) {
+          if (enemy.hp <= 0) continue;
           const dx = enemy.x - shot.x;
           const dz = enemy.z - shot.z;
           const r = enemy.radius + shot.radius;
@@ -165,6 +167,7 @@ export class Simulation {
     const p = this.player;
     const alive = [];
     for (const enemy of this.enemies) {
+      if (enemy.hp <= 0) continue;
       enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
       enemy.attackCooldown = Math.max(0, enemy.attackCooldown - dt);
       enemy.slowTimer = Math.max(0, enemy.slowTimer - dt);
@@ -177,13 +180,23 @@ export class Simulation {
       const speedScale = 1 + Math.min(0.18, this.time / 500);
 
       if (enemy.type === "wisp") {
-        enemy.x += dirX * enemy.speed * speedScale * slow * dt;
-        enemy.z += dirZ * enemy.speed * speedScale * slow * dt;
-        if (distance < 0.88 && enemy.attackCooldown <= 0) {
-          this._damagePlayer(8, "wisp");
-          enemy.attackCooldown = 0.95;
-          enemy.x -= dirX * 0.55;
-          enemy.z -= dirZ * 0.55;
+        if (enemy.mode === "windup") {
+          enemy.windup -= dt;
+          if (enemy.windup <= 0) {
+            const attackDistance = Math.hypot(p.x - enemy.x, p.z - enemy.z);
+            if (attackDistance < 1.05) this._damagePlayer(8, "wisp");
+            enemy.mode = "move";
+            enemy.attackCooldown = 0.95;
+            enemy.x -= dirX * 0.55;
+            enemy.z -= dirZ * 0.55;
+          }
+        } else {
+          enemy.x += dirX * enemy.speed * speedScale * slow * dt;
+          enemy.z += dirZ * enemy.speed * speedScale * slow * dt;
+          if (distance < 1.35 && enemy.attackCooldown <= 0) {
+            enemy.mode = "windup";
+            enemy.windup = 0.34;
+          }
         }
       } else if (enemy.type === "sentry") {
         if (enemy.mode === "aim") {
@@ -303,6 +316,7 @@ export class Simulation {
   }
 
   _damageEnemy(enemy, amount, x, z) {
+    if (enemy.hp <= 0) return false;
     enemy.hp -= amount;
     enemy.hitFlash = 0.12;
     const away = normalize2D(enemy.x - this.player.x, enemy.z - this.player.z);
@@ -310,9 +324,12 @@ export class Simulation {
     enemy.z += away.z * 0.12;
     this.visualEvents.push({ type: "hit", x, z, life: 0.2, maxLife: 0.2 });
     if (enemy.hp <= 0) {
+      enemy.hp = 0;
       this.kills++;
       this.visualEvents.push({ type: "burst", x: enemy.x, z: enemy.z, life: 0.42, maxLife: 0.42 });
+      return true;
     }
+    return false;
   }
 
   _damagePlayer(amount, source) {
@@ -377,6 +394,7 @@ export class Simulation {
     const hit = new Set();
 
     for (const enemy of this.enemies) {
+      if (enemy.hp <= 0) continue;
       const nearLine = segments.some(([a, b]) =>
         distancePointToSegmentSq(enemy.x, enemy.z, a.x, a.z, b.x, b.z) < (enemy.radius + 0.38) ** 2
       );
@@ -393,7 +411,7 @@ export class Simulation {
       let candidate = null;
       let best = 2.8 * 2.8;
       for (const enemy of this.enemies) {
-        if (hit.has(enemy.id)) continue;
+        if (enemy.hp <= 0 || hit.has(enemy.id)) continue;
         const dx = enemy.x - tip.x;
         const dz = enemy.z - tip.z;
         const d2 = dx * dx + dz * dz;

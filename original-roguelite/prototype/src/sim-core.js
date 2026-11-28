@@ -24,6 +24,8 @@ export function distancePointToSegmentSq(px, pz, ax, az, bx, bz) {
 }
 
 export function pointInTriangle(px, pz, a, b, c) {
+  const area = Math.abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x));
+  if (area < 1e-8) return false;
   const sign = (p1x, p1z, p2x, p2z, p3x, p3z) =>
     (p1x - p3x) * (p2z - p3z) - (p2x - p3x) * (p1z - p3z);
   const d1 = sign(px, pz, a.x, a.z, b.x, b.z);
