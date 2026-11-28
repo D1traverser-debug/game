@@ -77,15 +77,18 @@ jobs:
       - name: Test actual simulation variants and negative cases
         working-directory: original-roguelite
         run: node --test tests/realtime-lab.test.mjs
-      - name: Install pinned offline bundler and browser test runner
+      - name: Install pinned browser test runner
         working-directory: original-roguelite
-        run: npm install --no-save esbuild@0.25.12 playwright@1.56.1
+        run: npm install --no-save playwright@1.56.1
       - name: Install Chromium
         working-directory: original-roguelite
         run: npx playwright install --with-deps chromium
-      - name: Build real-time gameplay A/B single HTML
+      - name: Rebuild exactly the committed offline A/B artifact
         working-directory: original-roguelite
-        run: node build-realtime-lab.mjs
+        run: |
+          sha256sum dist/ASTRA_Realtime_AB_Lab.html > /tmp/astra-committed.sha
+          node build-realtime-lab.mjs
+          sha256sum -c /tmp/astra-committed.sha
       - name: Verify real browser mouse and keyboard interaction offline
         working-directory: original-roguelite
         run: node tests/realtime-browser-smoke.mjs
