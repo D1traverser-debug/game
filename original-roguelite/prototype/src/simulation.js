@@ -71,7 +71,7 @@ export class Simulation {
     this._updateVisualEvents(dt);
     this._updateSpawns(dt);
     this._checkUpgrade();
-    if (this.time >= 90 && !this.ended) {
+    if (this.time + 1e-9 >= 90 && !this.ended) {
       this.ended = true;
       this.won = true;
       this.running = false;

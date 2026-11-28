@@ -17,7 +17,7 @@ test("normalize2D returns a unit vector and handles zero", () => {
 test("point-to-segment distance handles interior, endpoint and degenerate segments", () => {
   assert.equal(distancePointToSegmentSq(1, 1, 0, 0, 2, 0), 1);
   assert.equal(distancePointToSegmentSq(3, 0, 0, 0, 2, 0), 1);
-  assert.equal(distancePointToSegmentSq(2, 0, 1, 1, 1, 1), 1);
+  assert.equal(distancePointToSegmentSq(2, 0, 1, 1, 1, 1), 2);
 });
 
 test("pointInTriangle includes interior and boundary but rejects exterior", () => {
@@ -35,7 +35,7 @@ test("seeded random is reproducible", () => {
 
 test("spawn pressure increases but has a lower bound", () => {
   assert.ok(spawnIntervalAt(60) < spawnIntervalAt(0));
-  assert.equal(spawnIntervalAt(1000), 1.2);
+  assert.ok(Math.abs(spawnIntervalAt(1000) - 1.2) < 1e-9);
 });
 
 test("time formatting is stable", () => {
