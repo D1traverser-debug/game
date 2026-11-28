@@ -7,6 +7,9 @@ Status: IN_BUILD / partial capability evidence. Architecture: [domain contract](
 3. On each in-scope owner wake, use the existing CAOS ChatGPT intake Skill (`cognition-parent-chatgpt-intake`) when exposed; load its parent protocol for recurring failures, architecture or unknowns. Reuse it while present in context. This is not proof of automatic selection or a Host connection. ALL decisions and actions (including task priority, domain research scope, tool choice, tests, deferment, removal and stopping) fall under the same CAOS recursive decision/effect loop; scale evidence effort, never exempt a category. Reopen ancestors and dependent claims on contradictory evidence. The owner need not name the next expert step. No duplicate controller or checklists.
 4. Preserve decisions and failed cases in existing project evidence; use this entry only for methods that can transfer. No additional ledger. Deliver actual requested work, not a route label.
 
+## Detailed construction guidance
+[Production Guide v0.2](PRODUCTION_GUIDE.md): domain-specific research, eight professional construction contracts, genre-dependent selection, current source audit and evidence-gated work graph. This is supporting guidance, not another active state/continuity source. Current next decision is driven by the complete goal and live evidence.
+
 ## Capability cards — first working contracts
 These cards specify callable professional work boundaries. Except the scoped browser probe, they are CONTRACT_ONLY until real task results demonstrate them. The artifact can be a section of an existing file, executable change or evidence; no mandatory document proliferation.
 
