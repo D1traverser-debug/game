@@ -64,3 +64,37 @@ jobs:
           name: astra-browser-smoke-screenshots
           path: original-roguelite/test-artifacts/
           if-no-files-found: ignore
+
+  gameplay-lab:
+    # Independent from the 3D renderer diagnostic: a G3 failure must not hide
+    # a valid playable core-mechanic experiment.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test actual simulation variants and negative cases
+        working-directory: original-roguelite
+        run: node --test tests/realtime-lab.test.mjs
+      - name: Install pinned offline bundler and browser test runner
+        working-directory: original-roguelite
+        run: npm install --no-save esbuild@0.25.12 playwright@1.56.1
+      - name: Install Chromium
+        working-directory: original-roguelite
+        run: npx playwright install --with-deps chromium
+      - name: Build real-time gameplay A/B single HTML
+        working-directory: original-roguelite
+        run: node build-realtime-lab.mjs
+      - name: Verify real browser mouse and keyboard interaction offline
+        working-directory: original-roguelite
+        run: node tests/realtime-browser-smoke.mjs
+      - name: Upload tested gameplay A/B trial and evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-realtime-ab-trial
+          path: |
+            original-roguelite/dist/ASTRA_Realtime_AB_Lab.html
+            original-roguelite/test-artifacts/realtime-ab.png
+          if-no-files-found: error
+          retention-days: 30
