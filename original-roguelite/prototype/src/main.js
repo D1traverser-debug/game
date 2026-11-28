@@ -35,6 +35,7 @@ function formatTime(value) {
 }
 function startRun() {
   sim.start(); started = true; accumulator = 0; elapsed = 0; lastDamageSource = "";
+  keys.clear(); input.fire=false; input.dashPressed=false; input.linkPressed=false; updateInput();
   setHud(true); show(""); $("toast").classList.add("hidden"); syncHud(true);
 }
 function togglePause() {
@@ -63,11 +64,10 @@ function syncHud(force = false) {
   $("link-state").textContent = sim.anchors.length >= 2
     ? (p.linkCooldown > 0 ? "CONSTELLATION RECHARGING" : "PRESS Q TO CONNECT")
     : "MARK TWO TARGETS · PRESS Q";
-  if (p.lastDamageSource && p.lastDamageSource !== lastDamageSource) {
+  if (p.lastDamageSource && sim.lastDamageNotice > 0) {
     lastDamageSource = p.lastDamageSource;
     $("damage-notice").textContent = "STRUCK BY " + p.lastDamageSource.toUpperCase();
-    window.setTimeout(() => { $("damage-notice").textContent = ""; }, 1050);
-  }
+  } else $("damage-notice").textContent = "";
   if (debug) {
     const s = view.stats();
     $("debug-stats").textContent = s.calls + " CALLS · " + s.triangles + " TRI · " + s.geometries + " GEO";

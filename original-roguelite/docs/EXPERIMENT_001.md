@@ -1,0 +1,7 @@
+# Experiment 001 — playable offline presentation candidate
+
+Baseline: e76b9e11a157fe6ae86ac9adee0e4d41ddbbedb1; browser software-rendered smoke passed at run 46104542798. Actual 1440x900 combat screenshot: 57 draw calls, 11300 triangles, 32 geometries at about 1 second. It is a sparse scene, not a stress benchmark. Visual review: uniform arena floor, floating rocks occluding the platform, player insufficiently distinct, contact shadows under floor, enemy health bars double-translated. These fail the art/readability target.
+
+Competing explanations: insufficient geometric detail vs weak composition/material hierarchy vs presentation bugs. Selected bounded alternative: a single baked floor texture, relocate decorative geometry outside the player path, fix contact/health positioning, use a warm hero silhouette and preview anchor geometry; keep simulation unchanged except transient input/HUD corrections. No extra dynamic shadows or postprocess. Existing renderer remains a candidate; a 2D/2.5D renderer is still a viable alternative.
+
+Build alternative: esbuild bundles the pinned local modules into a classic inline script, embeds CSS and third-party license; avoids CDN, file-module CORS, and local HTTP server requirement. Test the file:// artifact in offline Chromium, including start, combat input, pause/resume and absence of HTTP requests. No changes to CAOS or original game. No deployment. Current candidate unverified until exact-head CI and screenshot readback. Hardware performance and owner acceptance remain open.

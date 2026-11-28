@@ -1,0 +1,13 @@
+import { build } from "esbuild";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+const result = await build({entryPoints:["prototype/src/main.js"],bundle:true,write:false,format:"iife",platform:"browser",target:"es2020",minify:true,legalComments:"none"});
+const css=(await readFile("prototype/style.css","utf8")).replace(/^@import[^\n]*\n/gm,"");
+const license=await readFile("vendor/THREE-LICENSE.txt","utf8");
+const code=result.outputFiles[0].text.replace(/<\/script/gi,"<\\/script");
+let html=await readFile("prototype/index.html","utf8");
+html=html.replace('<link rel="stylesheet" href="./style.css">',()=>"<style>"+css+"</style>");
+html=html.replace('<script type="module" src="./src/main.js"></script>',()=>"<script>\n/*\n"+license.replace(/\*\//g,"* /")+"\n*/\n"+code+"\n</script>");
+if(html.includes('src="./src/main.js"')||html.includes('href="./style.css"'))throw Error("Unbundled references");
+await mkdir("dist",{recursive:true});
+await writeFile("dist/ASTRA_Starline_Trial.html",html);
+console.log("Offline HTML bytes:",Buffer.byteLength(html));
