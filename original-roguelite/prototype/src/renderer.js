@@ -45,9 +45,15 @@ export function createRenderer(canvas) {
   const G = {
     sphere: new THREE.SphereGeometry(1, 14, 10), smallSphere: new THREE.SphereGeometry(1, 10, 8),
     ico: new THREE.IcosahedronGeometry(1, 1), octa: new THREE.OctahedronGeometry(1, 0),
+    cone: new THREE.ConeGeometry(1, 1, 7),
     torus: new THREE.TorusGeometry(1, 0.035, 6, 40), thinTorus: new THREE.TorusGeometry(1, 0.018, 5, 48),
     shadow: new THREE.CircleGeometry(1, 24), bar: new THREE.PlaneGeometry(0.92, 0.065),
-    bell: new THREE.CylinderGeometry(0.58, 0.72, 0.85, 9)
+    bell: new THREE.CylinderGeometry(0.58, 0.72, 0.85, 9),
+    pillarBase: new THREE.BoxGeometry(0.72, 0.28, 0.72),
+    pillarStone: new THREE.OctahedronGeometry(0.48, 0),
+    pillarCrystal: new THREE.OctahedronGeometry(0.22, 0),
+    pillarRing: new THREE.TorusGeometry(0.62, 0.018, 5, 32),
+    rock: new THREE.DodecahedronGeometry(1, 0)
   };
   function add(geometry, material, parent, x = 0, y = 0, z = 0) {
     const o = new THREE.Mesh(geometry, material);
@@ -78,20 +84,38 @@ export function createRenderer(canvas) {
   const center = add(new THREE.CircleGeometry(1.55, 48), M.platform, arena, 0, 0.085, 0); flat(center);
   ring(arena, 1.55, M.brass, 0.095, true);
 
-  for (let i = 0; i < 8; i++) {
-    const a = i * Math.PI / 4 + Math.PI / 8, x = Math.cos(a) * 7.15, z = Math.sin(a) * 7.15;
-    const p = new THREE.Group(); p.position.set(x, 0, z); arena.add(p);
-    add(new THREE.BoxGeometry(0.72, 0.28, 0.72), M.brassDark, p, 0, 0.14, 0);
-    add(new THREE.OctahedronGeometry(0.48, 0), M.stone, p, 0, 0.68, 0);
-    const crystal = add(new THREE.OctahedronGeometry(0.22, 0), M.crystal, p, 0, 1.22, 0); crystal.rotation.y = a;
-    ring(p, 0.62, M.brass, 0.3);
+  function addInstances(geometry, material, transforms, parent) {
+    const instanced = new THREE.InstancedMesh(geometry, material, transforms.length);
+    const dummy = new THREE.Object3D();
+    transforms.forEach((t, i) => {
+      dummy.position.set(...t.position);
+      dummy.rotation.set(...(t.rotation || [0, 0, 0]));
+      dummy.scale.set(...(t.scale || [1, 1, 1]));
+      dummy.updateMatrix();
+      instanced.setMatrixAt(i, dummy.matrix);
+    });
+    instanced.instanceMatrix.needsUpdate = true;
+    instanced.computeBoundingSphere();
+    parent.add(instanced);
+    return instanced;
   }
+  const pillars = Array.from({ length: 8 }, (_, i) => {
+    const a = i * Math.PI / 4 + Math.PI / 8;
+    return { a, x: Math.cos(a) * 7.15, z: Math.sin(a) * 7.15 };
+  });
+  addInstances(G.pillarBase, M.brassDark, pillars.map(p => ({ position: [p.x, 0.14, p.z] })), arena);
+  addInstances(G.pillarStone, M.stone, pillars.map(p => ({ position: [p.x, 0.68, p.z] })), arena);
+  addInstances(G.pillarCrystal, M.crystal, pillars.map(p => ({ position: [p.x, 1.22, p.z], rotation: [0, p.a, 0] })), arena);
+  addInstances(G.pillarRing, M.brass, pillars.map(p => ({ position: [p.x, 0.3, p.z], rotation: [-Math.PI / 2, 0, 0] })), arena);
+  const rocksDark = [], rocksTeal = [];
   for (let i = 0; i < 18; i++) {
     const a = i * 2.399963, r = 11.5 + (i % 5) * 1.45;
-    const rock = add(new THREE.DodecahedronGeometry(0.65 + (i % 4) * 0.22, 0), i % 3 === 0 ? M.teal : M.platformSide, scene,
-      Math.cos(a) * r, -1.7 + (i % 4) * 0.8, Math.sin(a) * r - 3);
-    rock.rotation.set(a * 0.18, a, a * 0.12);
+    const t = { position: [Math.cos(a) * r, -1.7 + (i % 4) * 0.8, Math.sin(a) * r - 3],
+      rotation: [a * 0.18, a, a * 0.12], scale: [0.65 + (i % 4) * 0.22, 0.65 + (i % 4) * 0.22, 0.65 + (i % 4) * 0.22] };
+    (i % 3 === 0 ? rocksTeal : rocksDark).push(t);
   }
+  addInstances(G.rock, M.platformSide, rocksDark, scene);
+  addInstances(G.rock, M.teal, rocksTeal, scene);
   const arch = new THREE.Group(); arch.position.set(0, 1.2, -8.9); scene.add(arch);
   const archRing = add(G.torus, M.brassDark, arch); archRing.scale.set(3.1, 3.1, 1); archRing.rotation.x = 0.35;
   const innerRing = add(G.torus, M.brass, arch, 0, 0, 0.08); innerRing.scale.set(2.65, 2.65, 1); innerRing.rotation.x = 0.35;
@@ -126,8 +150,9 @@ export function createRenderer(canvas) {
     if (e.type === "wisp") {
       core = add(G.ico, M.wisp.clone(), body, 0, 0.62, 0); core.scale.setScalar(0.43);
       for (let i = 0; i < 3; i++) {
-        const spike = add(G.torus, M.crystal, body, Math.cos(i * 2.094) * 0.42, 0.65, Math.sin(i * 2.094) * 0.42);
-        spike.scale.set(0.13, 0.13, 0.13); spike.rotation.x = i * 0.7;
+        const spike = add(G.cone, M.crystal, body, Math.cos(i * 2.094) * 0.42, 0.65, Math.sin(i * 2.094) * 0.42);
+        spike.scale.set(0.13, 0.42, 0.13); spike.rotation.z = -Math.cos(i * 2.094) * 0.55;
+        spike.rotation.x = Math.sin(i * 2.094) * 0.55;
       }
       const h = add(G.torus, M.crystal, body, 0, 0.62, 0); h.scale.set(0.58, 0.58, 1); flat(h);
     } else if (e.type === "sentry") {
@@ -171,12 +196,13 @@ export function createRenderer(canvas) {
       }
     }
   }
-  function sync(map, entities, create, update, time) {
+  function sync(map, entities, create, update, time, release = null) {
     const live = new Set(entities.map(e => e.id));
     for (const [id, model] of map) if (!live.has(id)) {
       scene.remove(model.root || model);
       if (model.aimLine) { scene.remove(model.aimLine); model.aimLine.geometry.dispose(); model.aimLine.material.dispose(); }
       if (model.core && model.core.material !== M.crystal && model.core.material !== M.player) model.core.material.dispose();
+      if (release) release(model);
       map.delete(id);
     }
     for (const e of entities) {
@@ -184,9 +210,14 @@ export function createRenderer(canvas) {
       update(m, e, time);
     }
   }
+  const projectilePool = [];
   function createShot(s) {
-    const o = add(G.smallSphere, s.owner === "player" ? M.playerShot : M.enemyShot, scene);
-    o.scale.setScalar(s.owner === "player" ? 0.16 : 0.19); return o;
+    const o = projectilePool.pop() || new THREE.Mesh(G.smallSphere, s.owner === "player" ? M.playerShot : M.enemyShot);
+    if (!o.parent) scene.add(o);
+    o.visible = true;
+    o.material = s.owner === "player" ? M.playerShot : M.enemyShot;
+    o.scale.setScalar(s.owner === "player" ? 0.16 : 0.19);
+    return o;
   }
   function updateShot(o, s) { o.position.set(s.x, s.owner === "player" ? 0.72 : 0.48, s.z); }
   function createAnchor(a) { const o = add(G.torus, M.anchor, scene, a.x, 0.14, a.z); o.scale.setScalar(0.48); flat(o); return o; }
@@ -242,7 +273,7 @@ export function createRenderer(canvas) {
     halo.visible = sim.anchors.length > 0;
     halo.material.opacity = 0.48 + Math.sin(elapsed * 8) * 0.18;
     sync(enemyModels, sim.enemies, createEnemy, updateEnemy, elapsed);
-    sync(projectileModels, sim.projectiles, createShot, updateShot, elapsed);
+    sync(projectileModels, sim.projectiles, createShot, updateShot, elapsed, (o) => { o.visible = false; projectilePool.push(o); });
     sync(anchorModels, sim.anchors, createAnchor, updateAnchor, elapsed);
     syncEffects(sim.visualEvents);
     if (sim.linkFx && sim.linkFx !== linkRef) {
