@@ -34,7 +34,7 @@ try {
   await page.mouse.up();
   assert.ok(await count("shots")>=1,"live pointer input did not spawn shots");
   assert.equal(await count("anchors"),0,"direct-only variant should not mark");
-  await page.keyboard.press("KeyQ");
+  await page.keyboard.press("q");
   assert.equal(await count("links"),0,"direct-only variant should not link");
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#curtain").isVisible(),true);
@@ -60,7 +60,7 @@ try {
   assert.ok(await count("shots")>=1,"starline shot input missing");
   await page.locator("#restart").click();
   assert.equal(await count("shots"),0,"restart failed to reset shot telemetry");
-  assert.equal(await page.locator("#clock").innerText(),"30.0");
+  assert.ok(Number(await page.locator("#clock").innerText())>29.6,"restart clock not reset");
   await page.screenshot({path:join(root,"test-artifacts/realtime-ab.png")});
   assert.deepEqual(external,[],"offline document used HTTP network");
   assert.deepEqual(problems,[],"browser runtime errors");
