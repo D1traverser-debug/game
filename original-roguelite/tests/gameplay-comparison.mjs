@@ -88,7 +88,27 @@ function runExperiment(Simulation,SeededRandom){
       if(mode==="commitment")check(s.player.attackCooldown>=.64,"commitment lock missing");
       else check(s.player.attackCooldown===0,"baseline wrongly incurs firing lock");
     }
-    return {mode,hp:targets.map(e=>e.hp),links:s.stats.links,attackCooldown:s.player.attackCooldown};
+    const snapshot={mode,hp:targets.map(e=>e.hp),links:s.stats.links,attackCooldown:s.player.attackCooldown};
+    const fired=s.stats.shots;
+    step({fire:true,aimX:targets[3].x,aimZ:targets[3].z});
+    check(s.stats.shots-fired===(mode==="commitment"?0:1),"actual firing opportunity differs");
+    snapshot.immediateShotAfterLink=s.stats.shots-fired;
+    if(!mode.startsWith("direct")){
+      // Independent fresh scenario: do not let the previous firing-lock probe add marks.
+      const fresh=new Trial(7,mode,[]);fresh.start();fresh.enemies=[];
+      for(const [x,z] of [[-3,3],[3,3]]){
+        fresh._spawnEnemy("bell",x,z);const e=fresh.enemies.at(-1);e.speed=0;e.attackCooldown=1e6;
+      }
+      for(const e of fresh.enemies.slice()){
+        fresh.step(DT,{fire:true,aimX:e.x,aimZ:e.z});for(let j=0;j<25;j++)fresh.step(DT,{});
+      }
+      check(fresh.anchors.length===2,"fresh marks not observed");
+      for(let j=0;j<250;j++)fresh.step(DT,{});
+      check(fresh.anchors.length===0,"expired anchors retained");
+      fresh.step(DT,{linkPressed:true});check(fresh.stats.links===0,"expired anchors triggered a link");
+      snapshot.expiryAndInvalidLink="PASS";
+    }
+    return snapshot;
   }
   const fixtures=modes.map(fixture),rows=[];
   for(const seed of [17,41,93])for(const layout of ["cluster","sparse","mixed"])for(const mode of modes)for(const policy of ["nearest","spread"])rows.push(play(seed,layout,mode,policy));
