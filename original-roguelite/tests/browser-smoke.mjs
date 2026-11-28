@@ -52,9 +52,11 @@ try {
 
   await page.screenshot({ path: "test-artifacts/astra-start.png", fullPage: true });
   await page.locator("#start-button").click();
-  await page.waitForTimeout(350);
-  const hudVisible = await page.locator("#hud").evaluate((el) => !el.classList.contains("hidden"));
-  if (!hudVisible) throw new Error("HUD did not become visible after starting the run.");
+  await page.waitForTimeout(700);
+  const hudState = await page.locator("#hud").evaluate((el) => ({ className: el.className, visible: !el.classList.contains("hidden"), display: getComputedStyle(el).display }));
+  const startState = await page.locator("#start-screen").evaluate((el) => ({ className: el.className, display: getComputedStyle(el).display }));
+  await page.screenshot({ path: "test-artifacts/astra-after-start-debug.png", fullPage: true });
+  if (!hudState.visible) throw new Error("HUD did not become visible after starting the run. HUD=" + JSON.stringify(hudState) + " START=" + JSON.stringify(startState) + " ERRORS=" + JSON.stringify(errors));
 
   const canvas = page.locator("#game-canvas");
   const box = await canvas.boundingBox();
