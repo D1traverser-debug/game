@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#0b1020">
+  <title>ASTRA — Starline Trial</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game-canvas" aria-label="ASTRA game canvas"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <section id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="brand"><span class="brand-mark">✦</span><span>ASTRA</span><small>STARLINE TRIAL</small></div>
+        <div class="run-stats"><span id="timer">00:00</span><span class="stat-divider"></span><span><b id="kills">0</b> PURGED</span></div>
+      </div>
+      <div class="hud-bottom">
+        <div class="health-panel">
+          <div class="label-row"><span>VITALITY</span><b id="health-value">100 / 100</b></div>
+          <div class="bar"><i id="health-fill"></i></div>
+        </div>
+        <div class="anchor-panel">
+          <div class="label-row"><span>CONSTELLATION</span><b id="anchor-count">0 / 3</b></div>
+          <div class="anchor-pips"><i></i><i></i><i></i></div>
+          <div id="link-state" class="link-state">MARK TWO TARGETS · PRESS Q</div>
+        </div>
+      </div>
+      <div id="debug-stats" class="debug-stats hidden"></div>
+      <div id="damage-notice" class="damage-notice"></div>
+    </section>
+    <section id="start-screen" class="screen">
+      <div class="screen-card">
+        <div class="eyebrow">A SMALL EXPERIMENT IN CELESTIAL COMBAT</div>
+        <h1>ASTRA</h1>
+        <div class="subtitle">STARLINE TRIAL</div>
+        <p class="pitch">Mark the swarm.<br>Draw the constellation.<br>Turn their formation against them.</p>
+        <div class="controls-grid">
+          <span><kbd>W A S D</kbd><small>MOVE</small></span>
+          <span><kbd>MOUSE</kbd><small>AIM</small></span>
+          <span><kbd>LEFT CLICK</kbd><small>STAR PIN</small></span>
+          <span><kbd>SPACE</kbd><small>DASH</small></span>
+          <span><kbd>Q</kbd><small>CONNECT</small></span>
+          <span><kbd>ESC</kbd><small>PAUSE</small></span>
+        </div>
+        <button id="start-button" class="primary-button">ENTER THE OBSERVATORY <span>→</span></button>
+        <div class="microcopy">PROTOTYPE BUILD · 90 SECOND TRIAL · DESKTOP</div>
+      </div>
+    </section>
+    <section id="upgrade-screen" class="screen hidden">
+      <div class="screen-card upgrade-card">
+        <div class="eyebrow">THE OBSERVATORY REMEMBERS</div>
+        <h2>Choose a new law</h2>
+        <p class="screen-subtitle">Your constellation will obey it.</p>
+        <div id="upgrade-options" class="upgrade-options"></div>
+        <div class="microcopy">PRESS 1, 2 OR 3 TO CHOOSE</div>
+      </div>
+    </section>
+    <section id="pause-screen" class="screen hidden">
+      <div class="screen-card compact-card">
+        <div class="eyebrow">TIME SUSPENDED</div>
+        <h2>Paused</h2>
+        <p class="screen-subtitle">The stars can wait.</p>
+        <button id="resume-button" class="primary-button">RESUME <span>→</span></button>
+        <div class="microcopy">PRESS ESC TO RESUME</div>
+      </div>
+    </section>
+    <section id="end-screen" class="screen hidden">
+      <div class="screen-card compact-card">
+        <div class="eyebrow" id="end-eyebrow">TRIAL COMPLETE</div>
+        <h2 id="end-title">The stars align.</h2>
+        <p id="end-summary" class="screen-subtitle">You survived the observatory.</p>
+        <div class="result-stats"><span><b id="end-kills">0</b><small>ENEMIES</small></span><span><b id="end-time">00:00</b><small>TIME</small></span></div>
+        <button id="restart-button" class="primary-button">RUN IT AGAIN <span>↻</span></button>
+        <div class="microcopy">A PROTOTYPE IS A QUESTION, NOT A PROMISE.</div>
+      </div>
+    </section>
+    <div id="toast" class="toast hidden"></div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
