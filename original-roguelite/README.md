@@ -23,6 +23,7 @@ The working art direction is a floating observatory: pale stone, patinated teal 
 
 ## Project navigation
 
+- [Game Studio domain architecture (proposed, not runtime-validated)](docs/GAME_STUDIO_ARCHITECTURE.md)
 - [Owner goal and acceptance](docs/OWNER_GOAL.md)
 - [Decision record](docs/DECISION_RECORD.md)
 - [Game design](docs/GAME_DESIGN.md)
