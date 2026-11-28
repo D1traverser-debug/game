@@ -22,12 +22,12 @@
     "encounter composition may create unreadable simultaneous threats"
   ],
   "next_actions": [
-    "Recover exact-head gameplay-lab GitHub Actions run and real offline HTML artifact; resolve any CI failures via source-level diagnosis, never claim green on previous head",
-    "Inspect actual offline A/B gameplay page and browser input evidence; remove any misleading comparisons before playtest",
-    "Conduct real human counterbalanced scenario/mode playtests, track understanding and voluntary constellation use; G2 still OPEN",
-    "Recover renderer 30/60/100 exact diagnostics and visual screenshots; G3 still OPEN",
-    "Compare outcomes with held-out gameplay situations and matched-power control before production tuning",
-    "Verify owner-device playability, hardware P95 and 10-minute soak"
+    "Verify Game Studio Skill is connected and selected on a fresh in-scope chat; do not claim native activation from creation alone",
+    "Collect real target player preference/comprehension evidence from the already playable offline A/B artifact; include counterbalanced order and held-out layouts",
+    "Recover exact-head GitHub Actions gameplay-lab and original ASTRA CI runs and downloadable workflow artifacts",
+    "Return accepted core mechanism to production Three.js build only after actual behavior and owner experience pass",
+    "Validate G2/G3 visual quality, target hardware performance and 10-minute soak; do not promote laboratory evidence",
+    "Prove Studio transfer on a distinct authorized game task, including negative/unrelated tasks and cold restoration"
   ],
   "unit_tests": {
     "count": 17,
@@ -71,17 +71,34 @@
     "owner_playtest": "NOT_TESTED"
   },
   "realtime_playtest_lab": {
-    "status": "SOURCE_AND_ISOLATED_LOGIC_CHECKED__CHROMIUM_EXACT_HEAD_PENDING",
-    "source_commit": "e09ad8c093e429176f56b8ef4d0897ad69552000",
-    "kind": "isolated live mouse-keyboard A/B, not production",
-    "simulation": "studio/labs/realtime-sim.js",
-    "ui": "studio/labs/realtime-ab.html",
+    "status": "SCOPED_DELIVERABLE_READY__GAMEPLAY_EXPERIENCE_OPEN",
+    "scope": "isolated ASTRA real-time Canvas2D comparative playtest, NOT full ASTRA nor Game Studio product readiness",
+    "artifact_path": "dist/ASTRA_Realtime_AB_Lab.html",
+    "artifact_git_blob": "a7e502665171fdd960edc95244b14c32f86801dd",
+    "artifact_sha256": "0d1f503b2833e17b5658ccfe20f5ee80002fb7641de2837c1c6f361cb4495675",
+    "artifact_commit": "8ab05a6d659f0a21f81a75b036a2b83901fb4e47",
+    "latest_builder_commit": "55067f856ec5d9b7afc0d3b311b398258ed9ff0e",
     "builder": "build-realtime-lab.mjs",
-    "output": "dist/ASTRA_Realtime_AB_Lab.html",
-    "node_test": "tests/realtime-lab.test.mjs",
-    "browser_test": "tests/realtime-browser-smoke.mjs",
-    "workflow_job": "gameplay-lab",
-    "artifact": "astra-realtime-ab-trial",
+    "source": [
+      "studio/labs/realtime-ab.html",
+      "studio/labs/realtime-ui.js",
+      "studio/labs/realtime-sim.js",
+      "prototype/src/simulation.js",
+      "prototype/src/sim-core.js"
+    ],
+    "tests": {
+      "node_rules": "PASS_5_OF_5_NATIVE_NODE_TEST_RUN_IN_ISOLATED_HOST_ENVIRONMENT",
+      "browser": "PASS_REAL_CHROMIUM_SETCONTENT_START_SHOOT_PAUSE_RESUME_ABORT_SWITCH_RESTART_NO_ERRORS_NO_EXTERNAL_REQUESTS",
+      "direct_offline": "PASS_REAL_CHROMIUM_FILE_URL_START_SHOOT_PAUSE_NO_EXTERNAL_REQUESTS",
+      "death_end": "PASS_REAL_CHROMIUM_NO_INPUT_EARLY_DEATH_AND_SCORE_RECORDED",
+      "screenshot": "INSPECTED_ACTUAL_RENDER__EXPERIMENT_ONLY",
+      "build_reproducibility": "PASS_NATIVE_NODE_REBUILD_BYTE_IDENTICAL_TO_COMMITTED_HTML",
+      "github_exact_head_ci": "NOT_RETRIEVED",
+      "human_playtesting": "NOT_TESTED",
+      "user_device": "NOT_TESTED",
+      "full_astra_combat": "NOT_TESTED",
+      "production_art_performance": "NOT_TESTED"
+    },
     "variants": [
       "direct16",
       "current",
@@ -92,15 +109,21 @@
       "sparse",
       "mixed"
     ],
-    "tests": {
-      "rules_and_negative": "FIVE_CASES_PASS_IN_V8_SOURCE_EVAL__NATIVE_NODE_CI_PENDING",
-      "input_mock": "PASS__TWO_SHOTS_PAUSE_RESUME_ABORT_SWITCH__NOT_BROWSER",
-      "builder_parse": "PASS__BUILD_NOT_EXECUTED",
-      "true_browser": "NOT_TESTED",
-      "user_experience": "NOT_TESTED"
-    },
-    "human_acceptance": "OPEN",
-    "parent_caos": "EXPLICIT_SKILL_READ_AND_DECISION_LOOP_IN_CHAT__NATIVE_AUTOMATIC_GUARD_NOT_VERIFIED",
+    "causal_limitations": [
+      "direct16 is a damage sensitivity control, not matched-power equivalence",
+      "scripted encounters do not establish real human preference",
+      "isolated Canvas2D scene does not establish ASTRA Three.js G2/G3 acceptance"
+    ],
     "production_changed": false
+  },
+  "game_studio_skill": {
+    "plugin_name": "game-studio-chatgpt",
+    "plugin_id": "plugins_6b0a9e6f45048191bf2672dccf1c0c7b",
+    "version": "0.1.0",
+    "plugin_url": "https://chatgpt.com/plugins/plugins_6b0a9e6f45048191bf2672dccf1c0c7b",
+    "release_id": "pluginrel_6b0a9e71cd5c8191b8777b5537c7e5ab",
+    "status": "PRIVATE_CREATED__FILES_READ_BACK__NOT_PRESENT_IN_INSTALLED_SKILL_LIST",
+    "governance": "Existing CAOS parent remains read-only; every game construction decision/effect applies CAOS interaction method; no native interceptor claim",
+    "coverage": "Single entry Skill plus three support references; full cross-project production behavior NOT_TESTED"
   }
 }
