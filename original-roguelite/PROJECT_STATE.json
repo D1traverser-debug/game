@@ -1,0 +1,30 @@
+{
+  "project": "ASTRA",
+  "working_title": "ASTRA",
+  "status": "FOUNDATION_COMPLETE__COMBAT_FEEL_PROTOTYPE_NOT_STARTED",
+  "branch": "original-roguelite/foundation",
+  "base_commit": "cef566ae3e4fc2050077f8f211b3741982b21c4a",
+  "owner_decision": "B_ORIGINAL_STANDALONE_2_5D_ACTION_ROGUELITE",
+  "caos": "APPLIED_READ_ONLY__DO_NOT_MODIFY_CAOS",
+  "existing_game_main": "PRESERVED",
+  "selected_core_mechanic": "STARLINE_CONSTELLATION_COMBAT",
+  "engine_decision": "THREE_JS_R187_WEBGL_RENDERER_CONDITIONAL_ON_BENCHMARK",
+  "art_direction": "FLOATING_OBSERVATORY_LOW_POLY_DIORAMA_HYPOTHESIS",
+  "current_gate": "G1_RESEARCH_AND_CONCEPT_QUALIFICATION",
+  "next_gate": "G2_COMBAT_FEEL_PROTOTYPE",
+  "tested": false,
+  "playable_build": false,
+  "owner_approved_art_direction": false,
+  "open_risks": [
+    "core constellation mechanic may not feel satisfying",
+    "3D scene may fail browser performance budget",
+    "low-poly diorama may need original authored assets to reach desired quality",
+    "encounter composition may create unreadable simultaneous threats"
+  ],
+  "next_actions": [
+    "build the smallest playable combat loop",
+    "test star anchor and link mechanic against a plain attack/dash baseline",
+    "benchmark Three.js scene at 30/60/100 actors",
+    "reopen engine decision if G3 fails"
+  ]
+}
