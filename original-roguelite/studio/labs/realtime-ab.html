@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071520"><title>ASTRA · Real-Time Gameplay A/B</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--ink:#e8f1ed;--muted:#99b3b7;--panel:#132731;--line:#36515a;--teal:#74edd1;--gold:#ffd48b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 20% 0%,#1c3746 0%,transparent 50%),#08131e}
+main{max-width:1380px;margin:auto;padding:22px}header{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font-size:clamp(22px,3vw,34px);letter-spacing:.06em}small,.sub{color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--teal);font-weight:700}.sub{margin:7px 0 0;max-width:900px;line-height:1.6}
+.shell{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.game{position:relative;border:1px solid #47636c;border-radius:16px;overflow:hidden;background:#0b1d2a;box-shadow:0 24px 60px #0006}
+#field{width:100%;display:block;aspect-ratio:16/10;cursor:crosshair;outline:none}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;font-variant-numeric:tabular-nums}
+.pill{background:#071821dc;border:1px solid #54707988;border-radius:9px;padding:8px 12px;backdrop-filter:blur(6px);font-size:13px}
+#notice{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;color:#c0dbde;font-size:13px;pointer-events:none;text-shadow:0 1px 5px #000}
+#curtain{position:absolute;inset:0;display:grid;place-items:center;background:#08131edc;padding:20px}
+#curtain[hidden]{display:none}.card{width:min(480px,100%);padding:24px;border-radius:14px;border:1px solid #4a6870;background:linear-gradient(135deg,#162e38,#0b1b29);text-align:center;box-shadow:0 20px 80px #000a}
+.card h2{font-size:25px;margin:7px 0}.card p{color:#a8bec3;line-height:1.65}
+button,select{font:inherit;color:inherit;border:1px solid #48636f;border-radius:9px;background:#203b48;padding:10px;cursor:pointer}
+button:hover,button:focus-visible{border-color:#a2e9df;outline:2px solid transparent}button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:#b9efdd;color:#0c2a34;border-color:#b9efdd;font-weight:750}
+aside{display:grid;gap:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.panel h3{margin:0 0 10px;font-size:13px;letter-spacing:.1em;color:#b8d7d9;text-transform:uppercase}
+.panel p{font-size:12px;color:var(--muted);line-height:1.6}
+fieldset{border:0;padding:0;margin:0}legend{font-size:12px;margin-bottom:6px;color:#aac3c6}
+select{width:100%;margin-bottom:10px}.variants{display:grid;gap:7px}
+.variants button{text-align:left;font-size:13px}.variants button strong{display:block;margin-bottom:3px}.variants button span{display:block;font-size:11px;line-height:1.5;color:#abc1c2}
+.variants button[aria-pressed=true]{border-color:var(--teal);background:#255052}
+.controls{font-size:12px;line-height:1.85;color:#b7cbd0}kbd{background:#28414c;border:1px solid #476570;border-radius:4px;padding:2px 5px;color:#ecf4ef}
+#scores{font:12px/1.8 ui-monospace,monospace;color:#d8e7df;white-space:pre-wrap;min-height:24px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1}
+.warning{border-top:1px solid #38535d;padding-top:9px;margin-top:9px}
+@media(max-width:930px){.shell{grid-template-columns:1fr}aside{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){main{padding:10px}aside{grid-template-columns:1fr}.hud{font-size:10px;top:6px;left:6px;right:6px}.pill{padding:6px;font-size:10px}}
+</style></head><body><main>
+<header><div><div class="eyebrow">GAME STUDIO / PLAYABLE MECHANIC PROOF</div><h1>ASTRA · REAL-TIME A/B</h1><p class="sub">同一份 ASTRA 战斗模拟、同一种子与遭遇计划。实际操作后再比较玩法；分数不是“好玩”的证明。</p></div><small>30 秒试炼 · 本地离线 · 键鼠桌面版</small></header>
+<div class="shell"><div class="game"><canvas id="field" width="1100" height="690" tabindex="0" aria-label="ASTRA 战斗试炼画布"></canvas>
+<div class="hud"><div class="pill"><b id="clock">30.0</b>s　<span id="mode-label">STARLINE</span>　<span id="layout-label">密集阵型</span></div>
+<div class="pill">生命 <b id="hp">100</b>　击杀 <b id="kills">0</b>　标记 <b id="anchors">0</b>/3　连线 <b id="links">0</b></div></div>
+<div id="notice">WASD 移动 · 鼠标瞄准 · 按住左键射击 · Space 闪避 · Q 连线 · Esc 暂停</div>
+<div id="curtain"><div class="card"><div class="eyebrow">CONTROLLED PLAYTEST</div><h2 id="curtain-title">同一规则，不同决策</h2>
+<p id="curtain-detail">右侧选择模式和敌人阵型，再开始30秒试炼。请注意何时主动使用连线、是否更愿意直接射击，以及操作是否顺畅。</p>
+<button class="primary" id="play">开始试玩</button></div></div></div>
+<aside><section class="panel"><h3>选择实验条件</h3><fieldset><legend>敌人阵型</legend><select id="layout">
+<option value="cluster">密集敌群 · 几何优势</option><option value="mixed">混合阵型 · 情境冲突</option><option value="sparse">分散敌人 · 负面案例</option></select></fieldset>
+<fieldset><legend>玩法方案</legend><div class="variants">
+<button data-variant="direct16" aria-pressed="false"><strong>A · 直接攻击</strong><span>16 点射击伤害，无标记/连线。数值敏感性控制，并非完全平衡。</span></button>
+<button data-variant="current" aria-pressed="true"><strong>B · 现有星线</strong><span>12 点射击伤害并免费标记，按 Q 连线命中范围内目标。</span></button>
+<button data-variant="commitment" aria-pressed="false"><strong>C · 代价型星线</strong><span>与 B 相同，连线后额外锁定射击 0.64 秒。</span></button>
+</div></fieldset><div class="actions" style="margin-top:12px"><button id="restart">重开同一条件</button><button id="pause">暂停 / 继续</button></div></section>
+<section class="panel"><h3>操作</h3><div class="controls"><kbd>W A S D</kbd> 移动<br><kbd>鼠标</kbd> 瞄准<br><kbd>左键</kbd> 持续射击<br><kbd>Space</kbd> 闪避<br><kbd>Q</kbd> 使用星线（需要两个标记）<br><kbd>Esc</kbd> 暂停 / 继续</div>
+<p class="warning">不同模式使用相同遭遇时间表，但玩家操作与敌人响应会影响结果。建议交换试玩顺序，不要只比较击杀数。</p></section>
+<section class="panel"><h3>同阵型结果记录</h3><div id="scores" aria-live="polite">尚无结果。</div><p class="warning">本页仅保存当前打开期间的结果，不上传，不代表真实玩家偏好统计或正式游戏美术验收。</p></section>
+</aside></div></main><!--LAB_SCRIPT--></body></html>
