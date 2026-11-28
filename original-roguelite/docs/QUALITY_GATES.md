@@ -59,3 +59,8 @@ Every playtest records build ID, seed, device/browser, viewport, run length, dam
 - The first Three.js combat prototype shell and simulation are present under `prototype/`.
 - Deterministic simulation tests and syntax checks are configured in `.github/workflows/astra-prototype.yml`.
 - **Not yet passed:** actual browser startup, real WebGL2 rendering, player playtest, measured desktop frame-time, mobile compatibility, visual quality review. Do not report G2/G3 as passed until evidence is recorded.
+
+
+## Browser smoke-test scope
+
+A Playwright Chromium smoke test runs with SwiftShader WebGL2 in CI. It checks browser module loading, WebGL2 context creation, start, movement/aim/dash/link input, renderer statistics, pause/resume and console/page errors; it uploads start/combat screenshots. This is **software-rendered browser integration coverage**, not a hardware GPU benchmark, user playtest, art-direction approval or performance pass.
