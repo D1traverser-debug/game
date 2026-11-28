@@ -10,9 +10,9 @@ const bundled=await build({
   platform:"browser",target:"es2020",minify:true,legalComments:"none"
 });
 if(bundled.outputFiles.length!==1)throw Error("Unexpected JS output");
-const code=bundled.outputFiles[0].text.replace(/<\\/script/gi,"<\\\\/script");
+const code=bundled.outputFiles[0].text.replace(new RegExp("</script","gi"),"<\\/script");
 const output=html.replace(slot,"<script>\n"+code+"\n</script>");
-if(output.includes(slot)||/<script[^>]*\\bsrc=|<link[^>]*\\bhref=(?!["']data:)/i.test(output)) {
+if(output.includes(slot)||/<script[^>]+src\s*=|<link[^>]+href\s*=/i.test(output)) {
   throw Error("Lab HTML still references external scripts or styles");
 }
 await mkdir("dist",{recursive:true});
