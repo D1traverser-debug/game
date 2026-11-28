@@ -46,7 +46,8 @@ export function createRenderer(canvas) {
     sphere: new THREE.SphereGeometry(1, 14, 10), smallSphere: new THREE.SphereGeometry(1, 10, 8),
     ico: new THREE.IcosahedronGeometry(1, 1), octa: new THREE.OctahedronGeometry(1, 0),
     torus: new THREE.TorusGeometry(1, 0.035, 6, 40), thinTorus: new THREE.TorusGeometry(1, 0.018, 5, 48),
-    shadow: new THREE.CircleGeometry(1, 24), bar: new THREE.PlaneGeometry(0.92, 0.065)
+    shadow: new THREE.CircleGeometry(1, 24), bar: new THREE.PlaneGeometry(0.92, 0.065),
+    bell: new THREE.CylinderGeometry(0.58, 0.72, 0.85, 9)
   };
   function add(geometry, material, parent, x = 0, y = 0, z = 0) {
     const o = new THREE.Mesh(geometry, material);
@@ -134,7 +135,7 @@ export function createRenderer(canvas) {
       const r = add(G.torus, M.brass, body, 0, 0.72, 0); r.scale.set(0.83, 0.83, 1); r.rotation.x = 0.75;
       add(G.sphere, M.enemyCore, body, 0, 0.72, 0.48).scale.setScalar(0.15);
     } else {
-      core = add(new THREE.CylinderGeometry(0.58, 0.72, 0.85, 9), M.bell.clone(), body, 0, 0.62, 0);
+      core = add(G.bell, M.bell.clone(), body, 0, 0.62, 0);
       add(G.sphere, M.brass, body, 0, 1.03, 0).scale.set(0.47, 0.22, 0.47);
       add(G.sphere, M.enemyCore, body, 0, 0.67, 0.61).scale.setScalar(0.17);
     }
@@ -175,6 +176,7 @@ export function createRenderer(canvas) {
     for (const [id, model] of map) if (!live.has(id)) {
       scene.remove(model.root || model);
       if (model.aimLine) { scene.remove(model.aimLine); model.aimLine.geometry.dispose(); model.aimLine.material.dispose(); }
+      if (model.core && model.core.material !== M.crystal && model.core.material !== M.player) model.core.material.dispose();
       map.delete(id);
     }
     for (const e of entities) {
@@ -262,6 +264,16 @@ export function createRenderer(canvas) {
   function stats() {
     return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures };
   }
-  function dispose() { window.removeEventListener("resize", resize); renderer.dispose(); }
+  function dispose() {
+    window.removeEventListener("resize", resize);
+    const geometries = new Set(), materials = new Set();
+    scene.traverse((o) => {
+      if (o.geometry) geometries.add(o.geometry);
+      if (o.material) for (const m of (Array.isArray(o.material) ? o.material : [o.material])) materials.add(m);
+    });
+    for (const g of geometries) g.dispose();
+    for (const m of materials) m.dispose();
+    renderer.dispose();
+  }
   return { render, screenToWorld, stats, dispose };
 }

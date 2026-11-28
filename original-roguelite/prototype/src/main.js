@@ -4,7 +4,19 @@ import { createRenderer } from "./renderer.js";
 const $ = (id) => document.getElementById(id);
 const canvas = $("game-canvas");
 const sim = new Simulation(0xA57A);
-const view = createRenderer(canvas);
+let view;
+try {
+  view = createRenderer(canvas);
+} catch (error) {
+  console.error("ASTRA could not initialize WebGL2:", error);
+  const notice = document.createElement("p");
+  notice.className = "screen-subtitle";
+  notice.textContent = "This prototype needs a browser with WebGL 2 enabled. Update your browser or enable hardware acceleration, then reload.";
+  $("start-button").disabled = true;
+  $("start-button").textContent = "WEBGL 2 REQUIRED";
+  $("start-button").after(notice);
+  throw error;
+}
 const input = { moveX: 0, moveZ: 0, aimX: 1, aimZ: 0, fire: false, dashPressed: false, linkPressed: false };
 const keys = new Set();
 const STEP = 1 / 60;

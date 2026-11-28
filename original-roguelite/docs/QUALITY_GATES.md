@@ -53,3 +53,9 @@ Gates are dependencies, not a rigid waterfall. Any contradictory evidence reopen
 ## Telemetry and test protocol
 
 Every playtest records build ID, seed, device/browser, viewport, run length, damage events, death cause, upgrade choices, link activations, missed/unused actions, restart latency and qualitative player feedback. Do not infer fun from FPS or successful completion alone.
+
+## Current execution status — 2026-11-28
+
+- The first Three.js combat prototype shell and simulation are present under `prototype/`.
+- Deterministic simulation tests and syntax checks are configured in `.github/workflows/astra-prototype.yml`.
+- **Not yet passed:** actual browser startup, real WebGL2 rendering, player playtest, measured desktop frame-time, mobile compatibility, visual quality review. Do not report G2/G3 as passed until evidence is recorded.

@@ -1,0 +1,31 @@
+name: ASTRA Prototype CI
+
+on:
+  push:
+    branches:
+      - "original-roguelite/**"
+    paths:
+      - "original-roguelite/**"
+      - ".github/workflows/astra-prototype.yml"
+  pull_request:
+    paths:
+      - "original-roguelite/**"
+      - ".github/workflows/astra-prototype.yml"
+
+jobs:
+  simulation-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run deterministic simulation tests
+        working-directory: original-roguelite
+        run: npm test
+      - name: Check browser module syntax
+        run: |
+          node --check original-roguelite/prototype/src/main.js
+          node --check original-roguelite/prototype/src/renderer.js
+          node --check original-roguelite/prototype/src/simulation.js
+          node --check original-roguelite/prototype/src/sim-core.js

@@ -32,6 +32,21 @@ The working art direction is a floating observatory: pale stone, patinated teal 
 - [Roadmap](docs/ROADMAP.md)
 - [Project state](PROJECT_STATE.json)
 
+## Run locally
+
+From the repository root, serve the project over HTTP (ES modules do not run reliably from file://):
+
+```bash
+cd original-roguelite
+python -m http.server 8000
+```
+
+Open `http://localhost:8000/prototype/`. No runtime CDN or external font request is required. Node.js 22+ is used for deterministic simulation tests:
+
+```bash
+npm test
+```
+
 ## Run status
 
-No playable build is declared in this foundation commit. A build is only considered playable after the browser test and acceptance evidence in `docs/QUALITY_GATES.md` are recorded.
+The first browser combat prototype is implemented on this branch. It is **not yet declared accepted or performance-verified**. The current gate remains G2 implementation/verification; browser playtest and measured device evidence are still required.
