@@ -21,6 +21,12 @@ The working art direction is a floating observatory: pale stone, patinated teal 
 - The first proof is a small combat-feel prototype, not a content-heavy vertical slice.
 - Hand-authored arena modules are composed by constrained procedural rules; no unconstrained random level generation.
 
+## Usable independent game design proof
+
+[ASTRA real-time A/B trial (single-file HTML)](dist/ASTRA_Realtime_AB_Lab.html) is a fully bundled, offline, directly openable mechanic experiment with three combat hypotheses and three encounter layouts. It was rebuilt byte-for-byte from the source and tested with Node and Chromium (including real file:// loading), but **is not the final ASTRA game and has no human fun/visual acceptance**. For current evidence see [native project state](PROJECT_STATE.json).
+
+The [private Game Studio ChatGPT Skill](https://chatgpt.com/plugins/plugins_6b0a9e6f45048191bf2672dccf1c0c7b) v0.1.0 was created and package contents read back; the user must connect it before relying on it in a new chat. CAOS remains the single cognition parent, and no native all-action selection/effect hook was claimed.
+
 ## Project navigation
 
 - [Game Studio domain architecture (proposed, not runtime-validated)](docs/GAME_STUDIO_ARCHITECTURE.md)
