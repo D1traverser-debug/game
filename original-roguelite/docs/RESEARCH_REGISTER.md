@@ -75,3 +75,35 @@ Research is recorded as source → claim → limitation → transfer condition. 
 - **APPLIED_TO_CASE:** provisional engine, combat, encounter and quality-gate decisions recorded.
 - **EXPERIMENTALLY_TESTED:** not yet.
 - **OWNER_ACCEPTED:** the owner has accepted project B; no specific art or mechanic has been playtest-approved.
+
+## Owner-shared case — 16 open-source game-development tools (2026-11-28)
+
+- Source: [BeyondTheBoxCN exact post](https://x.com/BeyondTheBoxCN/status/2126262257667420407), [original demonstration](https://x.com/0xwhrrari/status/2125600133131665660), [exact-ID JSON mirror](https://api.fxtwitter.com/BeyondTheBoxCN/status/2126262257667420407).
+- Evidence: exact post recovered through Parallel fetch and mirror ID match after ordinary web access failed. Text describes an open-source toolchain spanning engine, physics, art, level editing, audio, narrative and networking. Video frames and original long article not independently inspected. Author claims about demonstration performance are not benchmarks.
+- Maturity: INVENTORIED; selected official repositories opened; transfer hypotheses only, not dependency adoption.
+
+| Tool / upstream | ASTRA decision hypothesis |
+|---|---|
+| [Godot](https://github.com/godotengine/godot) | Alternative editor-driven engine; web/offline packaging and migration costs must be tested first. |
+| [Godot MCP](https://github.com/Coding-Solo/godot-mcp) | Learn editor/run/debug automation pattern; cannot assume usable from current runtime or require Godot solely for MCP. |
+| [Phaser](https://github.com/phaserjs/phaser) | 2D/2.5D fallback comparator; no automatic fidelity guarantee. |
+| [Bevy](https://github.com/bevyengine/bevy) | Rust engine; defer due to different stack, web delivery risk and migration cost. |
+| [Babylon.js](https://github.com/BabylonJS/Babylon.js) | Candidate integrated browser 3D engine; compare against Three.js under identical scene, resolution and actor workload before replacement. |
+| [Rapier](https://github.com/dimforge/rapier) | Candidate if spatial collision or rigid-body needs justify it; existing circle/segment combat is not a demonstrated physics bottleneck. |
+| [Jolt](https://github.com/jrouwe/JoltPhysics) | Rigid-body option; defer until actual requirement. |
+| [Matter.js](https://github.com/liabru/matter-js) | 2D rigid-body option; defer unless gameplay requires it. |
+| [Pixelorama](https://github.com/Orama-Interactive/Pixelorama) | Sprite art/animation authoring option for 2D fallback or sprite effects, not a mandatory pixel-art direction. |
+| [Blockbench](https://github.com/JannisX11/blockbench) | High-priority authored low-poly model/animation experiment, using original assets exported to glTF. Compare in-game silhouette and cost with current primitive models. |
+| [LDtk](https://github.com/deepnight/ldtk) | Study authored encounter layout/data pipeline; defer integration until multi-room scope. |
+| [Howler.js](https://github.com/goldfire/howler.js) | Candidate audio playback/voice management; offline bundling, browser user-gesture, concurrency and pause/restart tests required. |
+| [jsfxr](https://github.com/chr15m/jsfxr) | Candidate authoring tool for short synthesized sounds; export assets rather than adding runtime dependency by default; evaluate fit to art direction. |
+| [Ink](https://github.com/inkle/ink) | Narrative branching tool; defer until narrative requirement. |
+| [Colyseus](https://github.com/colyseus/colyseus) | Multiplayer backend; outside current single-player scope. |
+| [Nakama](https://github.com/heroiclabs/nakama) | Online services; outside current scope. |
+
+### Root-cause and bounded experiment
+Current renderer source creates multi-mesh primitive enemy/hero models. Better rendering libraries alone do not establish authored art quality, and adding physics/networking cannot fix frame time without measurement. The useful transferable principle is to separate reusable production infrastructure from game-specific gameplay and art direction; compare reuse, custom implementation and no-change against evidence, license, offline build, maintenance and acceptance constraints.
+
+First recover G3 diagnostic and offline artifact. Then evaluate one authored hero/enemy asset in the existing renderer against the primitive control at the actual camera scale: silhouette/readability, animation continuity, asset bytes, draw calls, triangles, P95 and offline delivery. Keep simulation/seed fixed. If no improvement or budget regression, reject or revise asset approach. If rendering remains a bottleneck, compare equivalent Babylon and layered 2D candidates; do not change multiple axes at once. Audio proof is a separate slice after visual/performance bottleneck evidence. Verify upstream licenses at pinned versions before any bundling; no installs or external runtime dependencies adopted by this entry.
+
+Recovery lesson: direct-source transport failure is not missing evidence; use exact-ID alternate fetch, public mirror, identity match and distinguish post text from media inspection. Preserve failure evidence and do not substitute another post from the same account.
