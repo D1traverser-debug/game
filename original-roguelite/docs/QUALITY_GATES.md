@@ -13,7 +13,7 @@ Gates are dependencies, not a rigid waterfall. Any contradictory evidence reopen
 - Research claims separated from design inferences.
 - Counterargument and falsifier recorded for the selected concept.
 
-## G2 — Combat-feel prototype (next implementation gate)
+## G2 — Combat-feel prototype (implemented candidate; acceptance OPEN)
 - One playable arena, one player, movement, aim, attack, dash and constellation link.
 - At least two enemy behaviours with visible telegraphs.
 - The player can identify why damage was taken.
@@ -58,7 +58,8 @@ Every playtest records build ID, seed, device/browser, viewport, run length, dam
 
 - The first Three.js combat prototype shell and simulation are present under `prototype/`.
 - Deterministic simulation tests and syntax checks are configured in `.github/workflows/astra-prototype.yml`.
-- **Not yet passed:** actual browser startup, real WebGL2 rendering, player playtest, measured desktop frame-time, mobile compatibility, visual quality review. Do not report G2/G3 as passed until evidence is recorded.
+- Historical scoped browser smoke: source `e76b9e11a157fe6ae86ac9adee0e4d41ddbbedb1`, run `46104542798`, Chromium SwiftShader WebGL2. This is not current-build, hardware, art or player acceptance. See [PROJECT_STATE.json](../PROJECT_STATE.json) for current exact evidence and unresolved gates.
+- **OPEN:** exact current-build browser/offline smoke and artifact, actual core mechanic/control proof, player playtest, measured desktop frame-time/soak, mobile compatibility and visual review. G2/G3 remain unaccepted.
 
 
 ## Browser smoke-test scope
