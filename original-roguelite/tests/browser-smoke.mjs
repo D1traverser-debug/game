@@ -84,6 +84,106 @@ try {
 
   if (errors.length) throw new Error("Browser errors:\n" + errors.join("\n"));
   console.log("ASTRA browser smoke passed: WebGL2 context, start, combat input, renderer stats, pause and resume.");
+
+  // G3 diagnostic only: synthetic fixed population, no real-run or hardware-FPS claim.
+  // Separate document and renderer from the gameplay smoke; never expose production hooks.
+  await page.close();
+  const benchmark = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  benchmark.on("pageerror", error => errors.push("benchmark pageerror: " + error.message));
+  benchmark.on("console", message => {
+    if (message.type() === "error") errors.push("benchmark console: " + message.text());
+  });
+  await benchmark.route("**/renderer-fixture", route => route.fulfill({
+    contentType: "text/html", body: '<!doctype html><html><head><link rel="icon" href="data:,"><style>html,body{margin:0}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas id="fixture"></canvas></body></html>'
+  }));
+  await benchmark.goto("http://127.0.0.1:4173/renderer-fixture");
+  const report = await benchmark.evaluate(async () => {
+    const { Simulation } = await import("/prototype/src/simulation.js");
+    const { createRenderer } = await import("/prototype/src/renderer.js");
+    const canvas = document.getElementById("fixture");
+    const view = createRenderer(canvas);
+    const sim = new Simulation(0xA57A);
+    const raf = () => new Promise(resolve => requestAnimationFrame(resolve));
+    const percentile = (values, p) => {
+      const sorted = [...values].sort((a,b) => a-b);
+      return sorted[Math.ceil(sorted.length*p)-1];
+    };
+    function populate(count, cycle) {
+      sim.reset();
+      // Golden-angle distribution, same archetype/positions at every comparable tier.
+      for (let i=0;i<count;i++) {
+        const a=i*2.399963229728653, r=1.5+6.1*Math.sqrt((i+0.5)/count);
+        const type=["wisp","sentry","bell"][i%3];
+        sim._spawnEnemy(type,Math.cos(a)*r,Math.sin(a)*r);
+        const e=sim.enemies.at(-1);
+        // Unique IDs across fixture generations so reset exercises renderer cleanup.
+        e.id+=cycle*10000;
+        e.baseX=e.x; e.baseZ=e.z;
+        if(i%5===0) {
+          e.mode=type==="sentry"?"aim":"windup";
+          e.targetX=0; e.targetZ=0;
+        }
+        for(let j=0;j<2;j++) sim.projectiles.push({
+          id:cycle*10000+1000+i*2+j, owner:j?"player":"enemy",
+          x:Math.cos(a+j)*r*.8,z:Math.sin(a+j)*r*.8
+        });
+      }
+      if(count) {
+        sim.anchors=[0,1,2].map(i=>({id:cycle*10000+2000+i,x:sim.enemies[i].x,z:sim.enemies[i].z}));
+        sim.visualEvents=Array.from({length:12},(_,i)=>({type:i%2?"hit":"slam",x:Math.cos(i)*5,z:Math.sin(i)*5,life:.2,maxLife:.5}));
+      }
+    }
+    async function sample(count, cycle, samples) {
+      populate(count,cycle);
+      const intervals=[], submits=[], calls=[];
+      let previous=await raf();
+      for(let i=0;i<8+samples;i++){
+        const now=await raf(), t=i/60;
+        for(const e of sim.enemies) {
+          e.x=e.baseX+Math.sin(t*3+e.id)*.16;
+          e.z=e.baseZ+Math.cos(t*3+e.id)*.16;
+        }
+        const before=performance.now();
+        view.render(sim,t);
+        const submit=performance.now()-before;
+        if(i>=8) { intervals.push(now-previous); submits.push(submit); calls.push(view.stats().calls); }
+        previous=now;
+      }
+      const stats=view.stats();
+      if(sim.enemies.length!==count || sim.projectiles.length!==count*2) throw Error("Fixture population mismatch");
+      if(!Number.isFinite(stats.calls)||stats.calls<=0) throw Error("Renderer emitted no draw calls");
+      if([...intervals,...submits].some(v=>!Number.isFinite(v)||v<0)) throw Error("Invalid timing data");
+      return {actors:count,projectiles:count*2,visualEvents:sim.visualEvents.length,samples,
+        frameIntervalMs:{p50:percentile(intervals,.5),p95:percentile(intervals,.95),max:Math.max(...intervals)},
+        cpuSubmitMs:{p50:percentile(submits,.5),p95:percentile(submits,.95)},
+        maxDrawCalls:Math.max(...calls),...stats};
+    }
+    try {
+      const tiers=[];
+      for(const n of [30,60,100]) tiers.push(await sample(n,tiers.length+1,40));
+      const recovery=[];
+      for(let cycle=4;cycle<=6;cycle++) {
+        await sample(30,cycle,8);
+        recovery.push(await sample(0,cycle+10,8));
+      }
+      // Compare warmed empty scenes, not initial pre-allocation. Counts are not total GPU memory.
+      const first=recovery[0], last=recovery.at(-1);
+      return {schema:1,kind:"RENDER_ONLY_SYNTHETIC_DIAGNOSTIC",seed:"0xA57A",
+        environment:{userAgent:navigator.userAgent,width:innerWidth,height:innerHeight,dpr:devicePixelRatio,
+          backend:"Chromium SwiftShader (launch flags)",hardwareVerified:false},
+        tiers,recovery,resourceGrowth:{geometries:last.geometries-first.geometries,textures:last.textures-first.textures},
+        acceptance:"NOT_A_HARDWARE_PERFORMANCE_OR_SOAK_PASS"};
+    } finally {view.dispose();}
+  });
+  const { writeFile, mkdir } = await import("node:fs/promises");
+  await mkdir("test-artifacts",{recursive:true});
+  await writeFile("test-artifacts/astra-renderer-benchmark.json",JSON.stringify(report,null,2)+"\n");
+  console.log("ASTRA_RENDERER_DIAGNOSTIC "+JSON.stringify(report));
+  await benchmark.close();
+  if(errors.length) throw Error("Benchmark errors:\n"+errors.join("\n"));
+  if(report.resourceGrowth.geometries>0||report.resourceGrowth.textures>0)
+    throw Error("Warmed empty-scene resource counts grew across reset fixtures.");
+
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
