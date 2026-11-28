@@ -22,11 +22,11 @@
     "encounter composition may create unreadable simultaneous threats"
   ],
   "next_actions": [
-    "Read exact-head offline and browser CI",
-    "Inspect revised screenshot",
-    "Verify owner-device playability",
-    "Benchmark identical actor-count fixtures before choosing renderer",
-    "Validate constellation mechanic against control"
+    "Read exact-head browser/offline CI and renderer diagnostic artifact; push runs are not returned by the available PR-run query",
+    "Inspect revised screenshots and recover verified offline HTML",
+    "Compare renderer tier costs and identify root cause before optimization or renderer replacement",
+    "Verify owner-device playability, hardware P95 and 10-minute soak",
+    "Validate constellation mechanic against a control"
   ],
   "unit_tests": {
     "count": 17,
@@ -40,6 +40,22 @@
     "renderer": "Chromium SwiftShader software WebGL2"
   },
   "hardware_gpu_performance_verified": false,
-  "offline_candidate": "CI_PENDING",
-  "visual_quality": "BASELINE_REJECTED__REVISED_CANDIDATE_NOT_REVIEWED"
+  "offline_candidate": "EXACT_HEAD_CI_NOT_RETRIEVABLE__PENDING_VERIFICATION",
+  "visual_quality": "BASELINE_REJECTED__REVISED_CANDIDATE_NOT_REVIEWED",
+  "renderer_diagnostic": {
+    "status": "IMPLEMENTED_NOT_EXECUTED_OR_ACCEPTED",
+    "source_commit": "01d8ef3519a3ebed17317cbdb8b7054d8e636c2a",
+    "rollback_commit": "71de921fc8d34695813a8dbf196c071cf565a36f",
+    "test": "tests/browser-smoke.mjs",
+    "artifact": "test-artifacts/astra-renderer-benchmark.json",
+    "tiers": [
+      30,
+      60,
+      100
+    ],
+    "projectiles_per_actor": 2,
+    "scope": "synthetic render-only SwiftShader diagnostic; 40 samples per tier, 8 warm-up frames; warmed empty-scene geometry/texture count recovery; no hardware or ten-minute soak claim",
+    "falsifier": "missing/invalid timing, unexpected fixture count, no draw calls, browser error, or growing warmed empty-scene geometry/texture counts",
+    "decision": "Do not change the renderer or expand production content before measured evidence; compare the same fixture with a 2.5D alternative if necessary."
+  }
 }
