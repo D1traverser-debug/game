@@ -81,6 +81,12 @@ $("play").addEventListener("click",()=>{
 });
 $("restart").addEventListener("click",begin);
 $("pause").addEventListener("click",togglePause);
+$("stop").addEventListener("click",()=>{
+  if(!sim||sim.ended)return;
+  sim=null;active=false;reported=false;accumulator=0;
+  resetInput();syncButtons();
+  curtain("已退出当前回合","未完成的回合不会记入结果。可以重新选择方案或阵型。","开始试玩");
+});
 function syncMove(){
   input.moveX=Number(keys.has("KeyD"))-Number(keys.has("KeyA"));
   input.moveZ=Number(keys.has("KeyS"))-Number(keys.has("KeyW"));
