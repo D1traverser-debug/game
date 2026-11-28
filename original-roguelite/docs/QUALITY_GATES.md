@@ -63,4 +63,4 @@ Every playtest records build ID, seed, device/browser, viewport, run length, dam
 
 ## Browser smoke-test scope
 
-A Playwright Chromium smoke test runs with SwiftShader WebGL2 in CI. It checks browser module loading, WebGL2 context creation, start, movement/aim/dash/link input, renderer statistics, pause/resume and console/page errors; it uploads start/combat screenshots. This is **software-rendered browser integration coverage**, not a hardware GPU benchmark, user playtest, art-direction approval or performance pass.
+A Playwright Chromium smoke test is configured for an Ubuntu 24.04 runner with SwiftShader WebGL2 in CI. It checks browser module loading, WebGL2 context creation, start, movement/aim/dash/link input, renderer statistics, pause/resume and console/page errors; it uploads start/combat screenshots. This is **software-rendered browser integration coverage**, not a hardware GPU benchmark, user playtest, art-direction approval or performance pass.

@@ -33,9 +33,10 @@
     "run_url": "https://github.com/D1traverser-debug/game/actions/runs/46103936004"
   },
   "browser_smoke": {
-    "status": "PENDING",
+    "status": "PENDING_RUNNER_COMPATIBILITY_FIX",
     "renderer": "Three.js r187 WebGL2",
-    "test_runner": "Playwright Chromium SwiftShader"
+    "test_runner": "Playwright Chromium SwiftShader",
+    "last_failure": "Playwright 1.56.1 does not support ubuntu-26.04 dependency installation; test itself did not run."
   },
   "hardware_gpu_performance_verified": false
 }
