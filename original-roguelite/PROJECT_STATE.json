@@ -22,11 +22,12 @@
     "encounter composition may create unreadable simultaneous threats"
   ],
   "next_actions": [
-    "Read exact-head browser/offline CI and renderer diagnostic artifact; push runs are not returned by the available PR-run query",
+    "Build actual real-time player comparison using shared simulation, matched encounters and observed input effects; compare targeting vs link timing and held-out layouts",
+    "Recover exact-head browser/offline CI and renderer diagnostic artifacts; push runs are not returned by the available PR-run query",
     "Inspect revised screenshots and recover verified offline HTML",
     "Compare renderer tier costs and identify root cause before optimization or renderer replacement",
     "Verify owner-device playability, hardware P95 and 10-minute soak",
-    "Validate constellation mechanic against a control"
+    "Obtain human comparison of core mechanic/control before content scale"
   ],
   "unit_tests": {
     "count": 17,
@@ -57,5 +58,16 @@
     "scope": "synthetic render-only SwiftShader diagnostic; 40 samples per tier, 8 warm-up frames; warmed empty-scene geometry/texture count recovery; no hardware or ten-minute soak claim",
     "falsifier": "missing/invalid timing, unexpected fixture count, no draw calls, browser error, or growing warmed empty-scene geometry/texture counts",
     "decision": "Do not change the renderer or expand production content before measured evidence; compare the same fixture with a 2.5D alternative if necessary."
+  },
+  "gameplay_comparison": {
+    "status": "SCRIPTED_RULE_AND_COMPARISON_VERIFIED__HUMAN_EXPERIENCE_OPEN",
+    "source_commit": "5c1ddcde4af640e16acdf049593372fa8c6b40dc",
+    "runner": "tests/gameplay-comparison.mjs",
+    "decision": "docs/DECISION_RECORD.md#d-009--b1-shared-simulation-gameplay-comparison-2026-11-28",
+    "rows": 72,
+    "execution": "exact source and remote runner in V8 isolate with module syntax stripped; Node ESM and exact-head CI not verified",
+    "finding": "current has cluster-specific extra-target value; direct16 approximates or exceeds outcomes in other layouts; commitment firing lock not demonstrated superior",
+    "runtime_changed": false,
+    "owner_playtest": "NOT_TESTED"
   }
 }
