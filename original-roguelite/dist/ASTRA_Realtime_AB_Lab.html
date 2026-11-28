@@ -1,0 +1,861 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071520"><link rel="icon" href="data:,"><title>ASTRA · Real-Time Gameplay A/B</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--ink:#e8f1ed;--muted:#99b3b7;--panel:#132731;--line:#36515a;--teal:#74edd1;--gold:#ffd48b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 20% 0%,#1c3746 0%,transparent 50%),#08131e}
+main{max-width:1380px;margin:auto;padding:22px}header{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font-size:clamp(22px,3vw,34px);letter-spacing:.06em}small,.sub{color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--teal);font-weight:700}.sub{margin:7px 0 0;max-width:900px;line-height:1.6}
+.shell{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.game{position:relative;border:1px solid #47636c;border-radius:16px;overflow:hidden;background:#0b1d2a;box-shadow:0 24px 60px #0006}
+#field{width:100%;display:block;aspect-ratio:16/10;cursor:crosshair;outline:none}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;font-variant-numeric:tabular-nums}
+.pill{background:#071821dc;border:1px solid #54707988;border-radius:9px;padding:8px 12px;backdrop-filter:blur(6px);font-size:13px}
+#notice{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;color:#c0dbde;font-size:13px;pointer-events:none;text-shadow:0 1px 5px #000}
+#curtain{position:absolute;inset:0;display:grid;place-items:center;background:#08131edc;padding:20px}
+#curtain[hidden]{display:none}.card{width:min(480px,100%);padding:24px;border-radius:14px;border:1px solid #4a6870;background:linear-gradient(135deg,#162e38,#0b1b29);text-align:center;box-shadow:0 20px 80px #000a}
+.card h2{font-size:25px;margin:7px 0}.card p{color:#a8bec3;line-height:1.65}
+button,select{font:inherit;color:inherit;border:1px solid #48636f;border-radius:9px;background:#203b48;padding:10px;cursor:pointer}
+button:hover,button:focus-visible{border-color:#a2e9df;outline:2px solid transparent}button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:#b9efdd;color:#0c2a34;border-color:#b9efdd;font-weight:750}
+aside{display:grid;gap:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.panel h3{margin:0 0 10px;font-size:13px;letter-spacing:.1em;color:#b8d7d9;text-transform:uppercase}
+.panel p{font-size:12px;color:var(--muted);line-height:1.6}
+fieldset{border:0;padding:0;margin:0}legend{font-size:12px;margin-bottom:6px;color:#aac3c6}
+select{width:100%;margin-bottom:10px}.variants{display:grid;gap:7px}
+.variants button{text-align:left;font-size:13px}.variants button strong{display:block;margin-bottom:3px}.variants button span{display:block;font-size:11px;line-height:1.5;color:#abc1c2}
+.variants button[aria-pressed=true]{border-color:var(--teal);background:#255052}
+.controls{font-size:12px;line-height:1.85;color:#b7cbd0}kbd{background:#28414c;border:1px solid #476570;border-radius:4px;padding:2px 5px;color:#ecf4ef}
+#scores{font:12px/1.8 ui-monospace,monospace;color:#d8e7df;white-space:pre-wrap;min-height:24px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1}
+.warning{border-top:1px solid #38535d;padding-top:9px;margin-top:9px}
+@media(max-width:930px){.shell{grid-template-columns:1fr}aside{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){main{padding:10px}aside{grid-template-columns:1fr}.hud{font-size:10px;top:6px;left:6px;right:6px}.pill{padding:6px;font-size:10px}}
+</style></head><body><main>
+<header><div><div class="eyebrow">GAME STUDIO / PLAYABLE MECHANIC PROOF</div><h1>ASTRA · REAL-TIME A/B</h1><p class="sub">同一份 ASTRA 战斗模拟、同一种子与遭遇计划。实际操作后再比较玩法；分数不是“好玩”的证明。</p></div><small>30 秒试炼 · 本地离线 · 键鼠桌面版</small></header>
+<div class="shell"><div class="game"><canvas id="field" width="1100" height="690" tabindex="0" aria-label="ASTRA 战斗试炼画布"></canvas>
+<div class="hud"><div class="pill"><b id="clock">30.0</b>s　<span id="mode-label">STARLINE</span>　<span id="layout-label">密集阵型</span></div>
+<div class="pill">生命 <b id="hp">100</b>　击杀 <b id="kills">0</b>　射击 <b id="shots">0</b>　标记 <b id="anchors">0</b>/3　连线 <b id="links">0</b></div></div>
+<div id="notice">WASD 移动 · 鼠标瞄准 · 按住左键射击 · Space 闪避 · Q 连线 · Esc 暂停</div>
+<div id="curtain"><div class="card"><div class="eyebrow">CONTROLLED PLAYTEST</div><h2 id="curtain-title">同一规则，不同决策</h2>
+<p id="curtain-detail">右侧选择模式和敌人阵型，再开始30秒试炼。请注意何时主动使用连线、是否更愿意直接射击，以及操作是否顺畅。</p>
+<button class="primary" id="play">开始试玩</button></div></div></div>
+<aside><section class="panel"><h3>选择实验条件</h3><fieldset><legend>敌人阵型</legend><select id="layout">
+<option value="cluster">密集敌群 · 几何优势</option><option value="mixed">混合阵型 · 情境冲突</option><option value="sparse">分散敌人 · 负面案例</option></select></fieldset>
+<fieldset><legend>玩法方案</legend><div class="variants">
+<button data-variant="direct16" aria-pressed="false"><strong>A · 直接攻击</strong><span>16 点射击伤害，无标记/连线。数值敏感性控制，并非完全平衡。</span></button>
+<button data-variant="current" aria-pressed="true"><strong>B · 现有星线</strong><span>12 点射击伤害并免费标记，按 Q 连线命中范围内目标。</span></button>
+<button data-variant="commitment" aria-pressed="false"><strong>C · 代价型星线</strong><span>与 B 相同，连线后额外锁定射击 0.64 秒。</span></button>
+</div></fieldset><div class="actions" style="margin-top:12px"><button id="restart">重开同一条件</button><button id="pause">暂停 / 继续</button><button id="stop">返回选择</button></div></section>
+<section class="panel"><h3>操作</h3><div class="controls"><kbd>W A S D</kbd> 移动<br><kbd>鼠标</kbd> 瞄准<br><kbd>左键</kbd> 持续射击<br><kbd>Space</kbd> 闪避<br><kbd>Q</kbd> 使用星线（需要两个标记）<br><kbd>Esc</kbd> 暂停 / 继续</div>
+<p class="warning">不同模式使用相同遭遇时间表，但玩家操作与敌人响应会影响结果。建议交换试玩顺序，不要只比较击杀数。</p></section>
+<section class="panel"><h3>同阵型结果记录</h3><div id="scores" aria-live="polite">尚无结果。</div><p class="warning">本页仅保存当前打开期间的结果，不上传，不代表真实玩家偏好统计或正式游戏美术验收。</p></section>
+</aside></div></main><script>
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function normalize2D(x, z) {
+  const length = Math.hypot(x, z);
+  if (length < 1e-8) return { x: 0, z: 0 };
+  return { x: x / length, z: z / length };
+}
+
+function distancePointToSegmentSq(px, pz, ax, az, bx, bz) {
+  const abx = bx - ax;
+  const abz = bz - az;
+  const lengthSq = abx * abx + abz * abz;
+  if (lengthSq < 1e-8) {
+    const dx = px - ax;
+    const dz = pz - az;
+    return dx * dx + dz * dz;
+  }
+  const t = clamp(((px - ax) * abx + (pz - az) * abz) / lengthSq, 0, 1);
+  const dx = px - (ax + abx * t);
+  const dz = pz - (az + abz * t);
+  return dx * dx + dz * dz;
+}
+
+function pointInTriangle(px, pz, a, b, c) {
+  const area = Math.abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x));
+  if (area < 1e-8) return false;
+  const sign = (p1x, p1z, p2x, p2z, p3x, p3z) =>
+    (p1x - p3x) * (p2z - p3z) - (p2x - p3x) * (p1z - p3z);
+  const d1 = sign(px, pz, a.x, a.z, b.x, b.z);
+  const d2 = sign(px, pz, b.x, b.z, c.x, c.z);
+  const d3 = sign(px, pz, c.x, c.z, a.x, a.z);
+  const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+  const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+  return !(hasNeg && hasPos);
+}
+
+class SeededRandom {
+  constructor(seed = 0xA57A) {
+    this.state = seed >>> 0 || 1;
+  }
+  next() {
+    let t = this.state += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  range(min, max) {
+    return min + (max - min) * this.next();
+  }
+  pick(items) {
+    return items[Math.floor(this.next() * items.length)];
+  }
+}
+
+function spawnIntervalAt(seconds) {
+  return Math.max(0.9, 2.2 - Math.min(1.0, seconds / 90));
+}
+
+function formatTime(seconds) {
+  const whole = Math.max(0, Math.floor(seconds));
+  return String(Math.floor(whole / 60)).padStart(2, "0") + ":" + String(whole % 60).padStart(2, "0");
+}
+
+
+const UPGRADE_POOL = [
+  { id: "prism", name: "Forked Constellation", description: "A completed link refracts to one nearby unmarked enemy." },
+  { id: "gravity", name: "Gravity Well", description: "A three-point constellation slows enemies caught inside its triangle." },
+  { id: "long", name: "Long Memory", description: "Star anchors persist for 2 extra seconds." },
+  { id: "heavy", name: "Heavy Thread", description: "Links deal 35% more damage, but their cooldown is longer." },
+  { id: "quick", name: "Quick Sketch", description: "Star Pin fires 18% faster." },
+  { id: "echo", name: "Afterimage", description: "A link repeats after 0.55 seconds at reduced strength." }
+];
+
+class Simulation {
+  constructor(seed = 0xA57A) {
+    this.seed = seed;
+    this.rng = new SeededRandom(seed);
+    this.reset();
+  }
+
+  reset() {
+    this.rng = new SeededRandom(this.seed);
+    this.time = 0;
+    this.running = false;
+    this.paused = false;
+    this.ended = false;
+    this.won = false;
+    this.kills = 0;
+    this.nextUpgradeAt = [5, 13, 22];
+    this.upgradeIndex = 0;
+    this.pendingUpgrade = null;
+    this.upgrades = new Set();
+    this.player = {
+      x: 0, z: 0, hp: 100, maxHp: 100,
+      speed: 5.6, attackCooldown: 0, dashCooldown: 0, dashTimer: 0,
+      dashX: 0, dashZ: 1, invuln: 0, hitFlash: 0,
+      damageMultiplier: 1, fireRateMultiplier: 1, anchorBonus: 0,
+      linkDamageMultiplier: 1, linkCooldown: 0, lastDamageSource: ""
+    };
+    this.enemies = [];
+    this.projectiles = [];
+    this.anchors = [];
+    this.linkFx = null;
+    this.echoes = [];
+    this.spawnTimer = 1.5;
+    this.nextId = 1;
+    this.visualEvents = [];
+    this.lastDamageNotice = 0;
+  }
+
+  start() {
+    this.reset();
+    this.running = true;
+    this._spawnEnemy("wisp", -5.5, -2.2);
+    this._spawnEnemy("wisp", 5.8, 1.5);
+    this._spawnEnemy("sentry", -1.8, 6.2);
+  }
+
+  pause(value = true) {
+    if (!this.ended && !this.pendingUpgrade) this.paused = value;
+  }
+
+  step(dt, input = {}) {
+    if (!this.running || this.paused || this.ended || this.pendingUpgrade) return;
+    dt = Math.min(dt, 1 / 30);
+    this.time += dt;
+    this._updatePlayer(dt, input);
+    this.lastDamageNotice = Math.max(0, this.lastDamageNotice - dt);
+    this._updateProjectiles(dt);
+    this._updateEnemies(dt);
+    this._updateAnchors(dt);
+    this._updateEchoes(dt);
+    this._updateVisualEvents(dt);
+    this._updateSpawns(dt);
+    this._checkUpgrade();
+    if (this.time + 1e-9 >= 90 && !this.ended) {
+      this.ended = true;
+      this.won = true;
+      this.running = false;
+    }
+  }
+
+  _updatePlayer(dt, input) {
+    const p = this.player;
+    p.attackCooldown = Math.max(0, p.attackCooldown - dt);
+    p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+    p.dashTimer = Math.max(0, p.dashTimer - dt);
+    p.invuln = Math.max(0, p.invuln - dt);
+    p.hitFlash = Math.max(0, p.hitFlash - dt);
+    p.linkCooldown = Math.max(0, p.linkCooldown - dt);
+
+    const move = normalize2D(input.moveX || 0, input.moveZ || 0);
+    if (input.dashPressed && p.dashCooldown <= 0) {
+      const aim = normalize2D((input.aimX ?? p.x) - p.x, (input.aimZ ?? p.z) - p.z);
+      const dir = Math.hypot(move.x, move.z) > 0 ? move : aim;
+      p.dashX = dir.x || 0;
+      p.dashZ = dir.z;
+      p.dashTimer = 0.17;
+      p.dashCooldown = 1.05;
+      p.invuln = 0.23;
+      this.visualEvents.push({ type: "dash", x: p.x, z: p.z, life: 0.25, maxLife: 0.25 });
+    }
+
+    if (p.dashTimer > 0) {
+      p.x += p.dashX * 15.5 * dt;
+      p.z += p.dashZ * 15.5 * dt;
+    } else {
+      p.x += move.x * p.speed * dt;
+      p.z += move.z * p.speed * dt;
+    }
+    const radius = Math.hypot(p.x, p.z);
+    if (radius > 8.05) {
+      p.x = p.x / radius * 8.05;
+      p.z = p.z / radius * 8.05;
+    }
+
+    if (input.fire && p.attackCooldown <= 0) {
+      const dir = normalize2D((input.aimX ?? p.x + 1) - p.x, (input.aimZ ?? p.z) - p.z);
+      if (Math.hypot(dir.x, dir.z) > 0) {
+        this.projectiles.push({
+          id: this.nextId++, owner: "player",
+          x: p.x + dir.x * 0.55, z: p.z + dir.z * 0.55,
+          vx: dir.x * 17, vz: dir.z * 17,
+          life: 1.25, damage: 12 * p.damageMultiplier, radius: 0.18
+        });
+        p.attackCooldown = 0.32 * p.fireRateMultiplier;
+      }
+    }
+
+    if (input.linkPressed && p.linkCooldown <= 0 && this.anchors.length >= 2) {
+      this._connectAnchors();
+    }
+  }
+
+  _updateProjectiles(dt) {
+    const remaining = [];
+    for (const shot of this.projectiles) {
+      shot.x += shot.vx * dt;
+      shot.z += shot.vz * dt;
+      shot.life -= dt;
+      let consumed = false;
+      if (shot.owner === "player") {
+        for (const enemy of this.enemies) {
+          if (enemy.hp <= 0) continue;
+          const dx = enemy.x - shot.x;
+          const dz = enemy.z - shot.z;
+          const r = enemy.radius + shot.radius;
+          if (dx * dx + dz * dz <= r * r) {
+            this._damageEnemy(enemy, shot.damage, shot.x, shot.z);
+            this._markEnemy(enemy);
+            consumed = true;
+            break;
+          }
+        }
+      } else {
+        const dx = this.player.x - shot.x;
+        const dz = this.player.z - shot.z;
+        if (dx * dx + dz * dz < 0.48 * 0.48) {
+          this._damagePlayer(shot.damage, shot.source || "projectile");
+          consumed = true;
+        }
+      }
+      if (!consumed && shot.life > 0 && Math.hypot(shot.x, shot.z) < 12) remaining.push(shot);
+    }
+    this.projectiles = remaining;
+  }
+
+  _updateEnemies(dt) {
+    const p = this.player;
+    const alive = [];
+    for (const enemy of this.enemies) {
+      if (enemy.hp <= 0) continue;
+      enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
+      enemy.attackCooldown = Math.max(0, enemy.attackCooldown - dt);
+      enemy.slowTimer = Math.max(0, enemy.slowTimer - dt);
+      const dx = p.x - enemy.x;
+      const dz = p.z - enemy.z;
+      const distance = Math.max(0.001, Math.hypot(dx, dz));
+      const dirX = dx / distance;
+      const dirZ = dz / distance;
+      const slow = enemy.slowTimer > 0 ? 0.58 : 1;
+      const speedScale = 1 + Math.min(0.18, this.time / 500);
+
+      if (enemy.type === "wisp") {
+        if (enemy.mode === "windup") {
+          enemy.windup -= dt;
+          if (enemy.windup <= 0) {
+            const attackDistance = Math.hypot(p.x - enemy.x, p.z - enemy.z);
+            if (attackDistance < 1.05) this._damagePlayer(8, "wisp");
+            enemy.mode = "move";
+            enemy.attackCooldown = 0.95;
+            enemy.x -= dirX * 0.55;
+            enemy.z -= dirZ * 0.55;
+          }
+        } else {
+          enemy.x += dirX * enemy.speed * speedScale * slow * dt;
+          enemy.z += dirZ * enemy.speed * speedScale * slow * dt;
+          if (distance < 1.35 && enemy.attackCooldown <= 0) {
+            enemy.mode = "windup";
+            enemy.windup = 0.34;
+          }
+        }
+      } else if (enemy.type === "sentry") {
+        if (enemy.mode === "aim") {
+          enemy.aimTimer -= dt;
+          if (enemy.aimTimer <= 0) {
+            const aim = normalize2D(enemy.targetX - enemy.x, enemy.targetZ - enemy.z);
+            this.projectiles.push({
+              id: this.nextId++, owner: "enemy", source: "sentry",
+              x: enemy.x, z: enemy.z,
+              vx: aim.x * 7.8, vz: aim.z * 7.8,
+              life: 2.4, damage: 10, radius: 0.2
+            });
+            enemy.mode = "move";
+            enemy.attackCooldown = 2.45;
+          }
+        } else {
+          if (enemy.attackCooldown <= 0 && distance < 9) {
+            enemy.mode = "aim";
+            enemy.aimTimer = 0.78;
+            enemy.targetX = p.x;
+            enemy.targetZ = p.z;
+          }
+          const desired = distance > 6.4 ? 1 : distance < 4.8 ? -1 : 0;
+          enemy.x += dirX * enemy.speed * desired * slow * dt;
+          enemy.z += dirZ * enemy.speed * desired * slow * dt;
+        }
+      } else if (enemy.type === "bell") {
+        if (enemy.mode === "windup") {
+          enemy.windup -= dt;
+          if (enemy.windup <= 0) {
+            if (distance < 2.55) this._damagePlayer(17, "bell slam");
+            enemy.mode = "move";
+            enemy.attackCooldown = 2.9;
+            this.visualEvents.push({ type: "slam", x: enemy.x, z: enemy.z, life: 0.5, maxLife: 0.5 });
+          }
+        } else {
+          if (distance < 2.75 && enemy.attackCooldown <= 0) {
+            enemy.mode = "windup";
+            enemy.windup = 0.92;
+          } else {
+            enemy.x += dirX * enemy.speed * slow * dt;
+            enemy.z += dirZ * enemy.speed * slow * dt;
+          }
+        }
+      }
+      if (enemy.hp > 0) alive.push(enemy);
+    }
+    this.enemies = alive;
+  }
+
+  _updateAnchors(dt) {
+    for (const anchor of this.anchors) {
+      anchor.life -= dt;
+      if (anchor.enemyId !== null) {
+        const target = this.enemies.find(e => e.id === anchor.enemyId);
+        if (target) {
+          anchor.x = target.x;
+          anchor.z = target.z;
+        } else {
+          anchor.enemyId = null;
+          anchor.life = Math.min(anchor.life, 0.95);
+        }
+      }
+    }
+    this.anchors = this.anchors.filter(a => a.life > 0);
+    if (this.linkFx) {
+      this.linkFx.life -= dt;
+      if (this.linkFx.life <= 0) this.linkFx = null;
+    }
+  }
+
+  _updateEchoes(dt) {
+    const pending = [];
+    for (const echo of this.echoes) {
+      echo.timer -= dt;
+      if (echo.timer <= 0) {
+        this._applyLinkDamage(echo.points, echo.damage, false);
+        this.visualEvents.push({ type: "echo", points: echo.points, life: 0.45, maxLife: 0.45 });
+      } else pending.push(echo);
+    }
+    this.echoes = pending;
+  }
+
+  _updateVisualEvents(dt) {
+    for (const event of this.visualEvents) event.life -= dt;
+    this.visualEvents = this.visualEvents.filter(e => e.life > 0);
+  }
+
+  _updateSpawns(dt) {
+    this.spawnTimer -= dt;
+    if (this.spawnTimer > 0 || this.enemies.length >= 26) return;
+    this.spawnTimer = spawnIntervalAt(this.time) * this.rng.range(0.82, 1.18);
+    const angle = this.rng.range(0, Math.PI * 2);
+    const radius = this.rng.range(8.7, 9.3);
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+    const roll = this.rng.next();
+    let type = "wisp";
+    if (this.time > 16 && roll > 0.70) type = "sentry";
+    if (this.time > 38 && roll > 0.86) type = "bell";
+    this._spawnEnemy(type, x, z);
+  }
+
+  _spawnEnemy(type, x, z) {
+    const stats = {
+      wisp: { hp: 25, speed: 2.45, radius: 0.43, damage: 8 },
+      sentry: { hp: 38, speed: 1.25, radius: 0.52, damage: 10 },
+      bell: { hp: 78, speed: 1.15, radius: 0.68, damage: 17 }
+    }[type];
+    this.enemies.push({
+      id: this.nextId++, type, x, z,
+      hp: stats.hp, maxHp: stats.hp, speed: stats.speed, radius: stats.radius,
+      damage: stats.damage, attackCooldown: this.rng.range(0.2, 1.1),
+      mode: "move", aimTimer: 0, targetX: 0, targetZ: 0,
+      windup: 0, hitFlash: 0, slowTimer: 0
+    });
+  }
+
+  _damageEnemy(enemy, amount, x, z) {
+    if (enemy.hp <= 0) return false;
+    enemy.hp -= amount;
+    enemy.hitFlash = 0.12;
+    const away = normalize2D(enemy.x - this.player.x, enemy.z - this.player.z);
+    enemy.x += away.x * 0.12;
+    enemy.z += away.z * 0.12;
+    this.visualEvents.push({ type: "hit", x, z, life: 0.2, maxLife: 0.2 });
+    if (enemy.hp <= 0) {
+      enemy.hp = 0;
+      this.kills++;
+      this.visualEvents.push({ type: "burst", x: enemy.x, z: enemy.z, life: 0.42, maxLife: 0.42 });
+      return true;
+    }
+    return false;
+  }
+
+  _damagePlayer(amount, source) {
+    const p = this.player;
+    if (p.invuln > 0 || this.ended) return;
+    p.hp = Math.max(0, p.hp - amount);
+    p.invuln = 0.62;
+    p.hitFlash = 0.25;
+    p.lastDamageSource = source;
+    this.lastDamageNotice = 1.1;
+    const away = normalize2D(p.x - this._nearestThreatX(), p.z - this._nearestThreatZ());
+    p.x = clamp(p.x + away.x * 0.28, -8.05, 8.05);
+    p.z = clamp(p.z + away.z * 0.28, -8.05, 8.05);
+    this.visualEvents.push({ type: "player-hit", x: p.x, z: p.z, life: 0.28, maxLife: 0.28 });
+    if (p.hp <= 0) {
+      this.ended = true;
+      this.won = false;
+      this.running = false;
+    }
+  }
+
+  _nearestThreatX() {
+    if (!this.enemies.length) return this.player.x - 1;
+    return this.enemies.reduce((best, e) => Math.hypot(e.x - this.player.x, e.z - this.player.z) < Math.hypot(best.x - this.player.x, best.z - this.player.z) ? e : best, this.enemies[0]).x;
+  }
+
+  _nearestThreatZ() {
+    if (!this.enemies.length) return this.player.z;
+    return this.enemies.reduce((best, e) => Math.hypot(e.x - this.player.x, e.z - this.player.z) < Math.hypot(best.x - this.player.x, best.z - this.player.z) ? e : best, this.enemies[0]).z;
+  }
+
+  _markEnemy(enemy) {
+    const existing = this.anchors.find(a => a.enemyId === enemy.id);
+    if (existing) {
+      existing.life = 4 + this.player.anchorBonus;
+      return;
+    }
+    if (this.anchors.length >= 3) this.anchors.shift();
+    this.anchors.push({
+      id: this.nextId++, enemyId: enemy.id,
+      x: enemy.x, z: enemy.z, life: 4 + this.player.anchorBonus
+    });
+  }
+
+  _connectAnchors() {
+    const points = this.anchors.map(a => ({ x: a.x, z: a.z }));
+    const baseDamage = 20 * this.player.linkDamageMultiplier;
+    this._applyLinkDamage(points, baseDamage, true);
+    if (this.upgrades.has("echo")) {
+      this.echoes.push({ points: points.map(p => ({ ...p })), timer: 0.55, damage: baseDamage * 0.55 });
+    }
+    this.linkFx = { points: points.map(p => ({ ...p })), life: 0.58, maxLife: 0.58 };
+    this.player.linkCooldown = 2.15 + (this.upgrades.has("heavy") ? 0.45 : 0);
+    this.anchors = [];
+    this.visualEvents.push({ type: "link", points, life: 0.58, maxLife: 0.58 });
+  }
+
+  _applyLinkDamage(points, damage, allowPrism) {
+    const segments = [];
+    for (let i = 0; i < points.length - 1; i++) segments.push([points[i], points[i + 1]]);
+    if (points.length === 3) segments.push([points[2], points[0]]);
+    const hit = new Set();
+
+    for (const enemy of this.enemies) {
+      if (enemy.hp <= 0) continue;
+      const nearLine = segments.some(([a, b]) =>
+        distancePointToSegmentSq(enemy.x, enemy.z, a.x, a.z, b.x, b.z) < (enemy.radius + 0.38) ** 2
+      );
+      const inside = points.length === 3 && pointInTriangle(enemy.x, enemy.z, points[0], points[1], points[2]);
+      if (nearLine || inside) {
+        this._damageEnemy(enemy, damage * (inside && !nearLine ? 0.62 : 1), enemy.x, enemy.z);
+        hit.add(enemy.id);
+        if (inside && this.upgrades.has("gravity")) enemy.slowTimer = 1.8;
+      }
+    }
+
+    if (allowPrism && this.upgrades.has("prism") && points.length >= 2) {
+      const tip = points[points.length - 1];
+      let candidate = null;
+      let best = 2.8 * 2.8;
+      for (const enemy of this.enemies) {
+        if (enemy.hp <= 0 || hit.has(enemy.id)) continue;
+        const dx = enemy.x - tip.x;
+        const dz = enemy.z - tip.z;
+        const d2 = dx * dx + dz * dz;
+        if (d2 < best) { best = d2; candidate = enemy; }
+      }
+      if (candidate) this._damageEnemy(candidate, damage * 0.7, candidate.x, candidate.z);
+    }
+  }
+
+  _checkUpgrade() {
+    if (this.upgradeIndex >= this.nextUpgradeAt.length) return;
+    if (this.kills < this.nextUpgradeAt[this.upgradeIndex]) return;
+    const available = UPGRADE_POOL.filter(u => !this.upgrades.has(u.id));
+    if (!available.length) return;
+    const choices = [];
+    while (choices.length < Math.min(3, available.length)) {
+      const choice = this.rng.pick(available);
+      if (!choices.some(c => c.id === choice.id)) choices.push(choice);
+    }
+    this.pendingUpgrade = choices;
+    this.paused = true;
+    this.upgradeIndex++;
+  }
+
+  chooseUpgrade(id) {
+    if (!this.pendingUpgrade) return false;
+    const choice = this.pendingUpgrade.find(u => u.id === id);
+    if (!choice) return false;
+    this.upgrades.add(id);
+    if (id === "long") this.player.anchorBonus += 2;
+    if (id === "heavy") this.player.linkDamageMultiplier *= 1.35;
+    if (id === "quick") this.player.fireRateMultiplier *= 0.82;
+    this.pendingUpgrade = null;
+    this.paused = false;
+    return true;
+  }
+}
+
+
+// Controlled authoring experiment. Real simulation rules, no production changes.
+const LAB_SEED = 0xAC7A;
+const LAB_SECONDS = 30;
+const LAB_VARIANTS = Object.freeze(["direct16", "current", "commitment"]);
+const LAB_LAYOUTS = Object.freeze(["cluster", "sparse", "mixed"]);
+
+function encounterPlan(seed, layout) {
+  if (!LAB_LAYOUTS.includes(layout)) throw Error("unknown layout");
+  const rng = new SeededRandom(seed ^ 0x6c8e9cf5), plan = [];
+  for (let time = 1.1; time < LAB_SECONDS - 1; time += 2.4) {
+    const a = rng.range(0, Math.PI * 2);
+    const n = layout === "cluster" ? 3 : layout === "mixed" ? 2 : 1;
+    const type = time > 16 && rng.next() > .8 ? "bell" :
+      time > 9 && rng.next() > .7 ? "sentry" : "wisp";
+    for (let i = 0; i < n; i++) {
+      const angle = a + (layout === "cluster" ? (i-1)*.14 :
+        layout === "mixed" ? i*Math.PI : 0);
+      plan.push({time,type,x:Math.cos(angle)*8.8,z:Math.sin(angle)*8.8});
+    }
+  }
+  return plan;
+}
+
+class RealtimeTrial extends Simulation {
+  constructor(seed = LAB_SEED, variant = "current", layout = "cluster") {
+    if (!LAB_VARIANTS.includes(variant)) throw Error("unknown variant");
+    super(seed);
+    this.variant = variant; this.layout = layout;
+    this.plan = encounterPlan(seed,layout);
+    this._resetLab();
+  }
+  _resetLab() {
+    this.cursor = 0; this.spawnTrace = [];
+    this.metrics = {shots:0,links:0,linkDamage:0,unmarkedLinkHits:0,linkWhiffs:0};
+    this._linking = false; this._linkHits = 0; this._linkTargets = new Set();
+  }
+  start() {
+    super.start();
+    this.enemies = []; this.projectiles = []; this.anchors = [];
+    this._resetLab();
+  }
+  _updateSpawns() {
+    while (this.cursor < this.plan.length && this.time+1e-9>=this.plan[this.cursor].time) {
+      const e=this.plan[this.cursor++];
+      this._spawnEnemy(e.type,e.x,e.z);
+      this.spawnTrace.push({...e});
+    }
+  }
+  _checkUpgrade() { /* no upgrades in matched 30s comparison */ }
+  _markEnemy(enemy) { if (this.variant !== "direct16") super._markEnemy(enemy); }
+  _updatePlayer(dt,input) {
+    if(this.variant==="direct16") this.player.damageMultiplier=16/12;
+    const before=this.projectiles.filter(p=>p.owner==="player").length;
+    super._updatePlayer(dt,input);
+    this.metrics.shots+=this.projectiles.filter(p=>p.owner==="player").length-before;
+  }
+  _connectAnchors() {
+    this._linking=true; this._linkHits=0;
+    this._linkTargets=new Set(this.anchors.map(a=>a.enemyId));
+    try { super._connectAnchors(); } finally { this._linking=false; }
+    if(this.variant==="commitment") this.player.attackCooldown=Math.max(this.player.attackCooldown,.64);
+    this.metrics.links++;
+    if(!this._linkHits) this.metrics.linkWhiffs++;
+  }
+  _damageEnemy(enemy,amount,x,z) {
+    const before=enemy.hp, dead=super._damageEnemy(enemy,amount,x,z);
+    if(this._linking&&before>0) {
+      const dealt=Math.max(0,Math.min(before,amount));
+      this.metrics.linkDamage+=dealt;
+      if(dealt>0) {
+        this._linkHits++;
+        if(!this._linkTargets.has(enemy.id)) this.metrics.unmarkedLinkHits++;
+      }
+    }
+    return dead;
+  }
+  step(dt,input={}) {
+    super.step(dt,input);
+    if(this.running&&this.time>=LAB_SECONDS-1e-9) {
+      this.time=LAB_SECONDS;this.running=false;this.ended=true;this.won=true;
+    }
+  }
+}
+
+
+const $=id=>document.getElementById(id);
+const canvas=$("field"),ctx=canvas.getContext("2d",{alpha:false});
+if(!ctx)throw Error("Canvas2D required");
+const W=canvas.width,H=canvas.height,DT=1/60;
+const PX=Math.min((W-80)/20,(H-80)/20),C={x:W/2,y:H/2};
+const screen=(x,z)=>({x:C.x+x*PX,y:C.y+z*PX});
+const world=(x,y)=>({x:(x-C.x)/PX,z:(y-C.y)/PX});
+const variantLabels={direct16:"A · DIRECT 16",current:"B · STARLINE",commitment:"C · COMMITMENT"};
+const layoutLabels={cluster:"密集阵型",mixed:"混合阵型",sparse:"分散阵型"};
+let selected="current",layout="cluster",sim=null,active=false,reported=false;
+let accumulator=0,prev=performance.now();
+const keys=new Set();
+const input={moveX:0,moveZ:0,aimX:4,aimZ:0,fire:false,dashPressed:false,linkPressed:false};
+const results=new Map();
+
+function syncButtons(){
+  document.querySelectorAll("[data-variant]").forEach(button=>{
+    button.setAttribute("aria-pressed",String(button.dataset.variant===selected));
+    button.disabled=active;
+  });
+  $("layout").disabled=active;
+  $("mode-label").textContent=variantLabels[selected];
+  $("layout-label").textContent=layoutLabels[layout];
+  const score=results.get(layout);
+  $("scores").textContent=score ? ["direct16","current","commitment"].map(k=>{
+    const r=score[k];return r?variantLabels[k]+": "+r.kills+" 击杀 / "+r.hp+" HP / "+r.links+" 连线" : variantLabels[k]+": 尚未试玩";
+  }).join("\n"):"尚无结果。";
+}
+function resetInput(){
+  keys.clear(); input.fire=false;input.dashPressed=false;input.linkPressed=false;
+  input.moveX=0;input.moveZ=0;input.aimX=4;input.aimZ=0;
+}
+function curtain(title,detail,button){
+  $("curtain-title").textContent=title;
+  $("curtain-detail").textContent=detail;
+  $("play").textContent=button;
+  $("curtain").hidden=false;
+}
+function begin(){
+  sim=new RealtimeTrial(LAB_SEED,selected,layout);
+  sim.start();
+  active=true;reported=false;accumulator=0;prev=performance.now();
+  resetInput();syncButtons();$("curtain").hidden=true;
+  canvas.focus({preventScroll:true});
+}
+function finish(){
+  if(reported||!sim)return;
+  reported=true;active=false;
+  const result={kills:sim.kills,hp:Math.ceil(sim.player.hp),
+    links:sim.metrics.links,shots:sim.metrics.shots,
+    time:+sim.time.toFixed(1),unmarked:sim.metrics.unmarkedLinkHits};
+  const previous=results.get(layout)||{};previous[selected]=result;results.set(layout,previous);
+  syncButtons();
+  curtain(sim.won?"试炼完成":"试炼失败",
+    `击杀 ${result.kills} · 剩余生命 ${result.hp} · 连线 ${result.links} · 射击 ${result.shots}。不同模式的操作时机、移动轨迹和技能选择会改变结果；请比较体验而非只看击杀。`,
+    "再试一次");
+}
+function togglePause(){
+  if(!sim||sim.ended)return;
+  const next=!sim.paused;
+  sim.pause(next);
+  if(next){
+    input.fire=false;keys.clear();input.moveX=0;input.moveZ=0;
+    curtain("暂停","游戏计时已暂停。返回后继续同一回合。","继续试玩");
+  }else{
+    accumulator=0;prev=performance.now();$("curtain").hidden=true;
+    canvas.focus({preventScroll:true});
+  }
+}
+document.querySelectorAll("[data-variant]").forEach(button=>button.addEventListener("click",()=>{
+  if(active)return;
+  selected=button.dataset.variant;syncButtons();
+}));
+$("layout").addEventListener("change",()=>{
+  if(active)return;layout=$("layout").value;syncButtons();
+});
+$("play").addEventListener("click",()=>{
+  if(sim&&sim.paused){togglePause();return}
+  begin();
+});
+$("restart").addEventListener("click",begin);
+$("pause").addEventListener("click",togglePause);
+$("stop").addEventListener("click",()=>{
+  if(!sim||sim.ended)return;
+  sim=null;active=false;reported=false;accumulator=0;
+  resetInput();syncButtons();
+  curtain("已退出当前回合","未完成的回合不会记入结果。可以重新选择方案或阵型。","开始试玩");
+});
+function syncMove(){
+  input.moveX=Number(keys.has("KeyD"))-Number(keys.has("KeyA"));
+  input.moveZ=Number(keys.has("KeyS"))-Number(keys.has("KeyW"));
+}
+window.addEventListener("keydown",e=>{
+  if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
+  if(e.code==="Escape"){if(active)togglePause();return}
+  if(!sim||!active||sim.paused||sim.ended)return;
+  if(e.code==="KeyQ"&&!e.repeat)input.linkPressed=true;
+  if(e.code==="Space"&&!e.repeat)input.dashPressed=true;
+  keys.add(e.code);syncMove();
+});
+window.addEventListener("keyup",e=>{keys.delete(e.code);syncMove()});
+const aimAt=e=>{
+  const rect=canvas.getBoundingClientRect();
+  const p=world((e.clientX-rect.left)/rect.width*W,(e.clientY-rect.top)/rect.height*H);
+  input.aimX=p.x;input.aimZ=p.z;
+};
+canvas.addEventListener("pointermove",aimAt);
+canvas.addEventListener("pointerdown",e=>{
+  if(!active||!sim||sim.paused||sim.ended||e.button!==0)return;
+  aimAt(e);input.fire=true;canvas.setPointerCapture?.(e.pointerId);
+});
+window.addEventListener("pointerup",e=>{if(e.button===0)input.fire=false});
+canvas.addEventListener("pointercancel",()=>{input.fire=false});
+window.addEventListener("blur",()=>{input.fire=false;keys.clear();syncMove();if(active&&sim&&!sim.paused&&!sim.ended)togglePause()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&active&&sim&&!sim.paused&&!sim.ended)togglePause()});
+
+function line(x1,z1,x2,z2,color,width=2){
+  const a=screen(x1,z1),b=screen(x2,z2);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+  ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+}
+function disc(x,z,r,color){
+  const p=screen(x,z);ctx.beginPath();ctx.arc(p.x,p.y,r*PX,0,2*Math.PI);
+  ctx.fillStyle=color;ctx.fill();
+}
+function ring(x,z,r,color,width=2){
+  const p=screen(x,z);ctx.beginPath();ctx.arc(p.x,p.y,r*PX,0,2*Math.PI);
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+}
+function drawArena(){
+  ctx.fillStyle="#0b1e2a";ctx.fillRect(0,0,W,H);
+  const g=ctx.createRadialGradient(C.x,C.y,35,C.x,C.y,PX*9);
+  g.addColorStop(0,"#1d3944");g.addColorStop(1,"#091b28");ctx.fillStyle=g;
+  ctx.beginPath();ctx.arc(C.x,C.y,8.08*PX,0,2*Math.PI);ctx.fill();
+  ctx.strokeStyle="#5c8a8b";ctx.lineWidth=3;ctx.stroke();
+  ctx.strokeStyle="#2d4d59";ctx.lineWidth=1;
+  for(let n=-8;n<=8;n+=2){
+    const lim=Math.sqrt(Math.max(0,8*8-n*n));
+    line(n,-lim,n,lim,"#294853",1);line(-lim,n,lim,n,"#294853",1);
+  }
+  for(let i=0;i<42;i++){
+    const a=i*2.39996,r=8.6+(i%3)*.1,p=screen(r*Math.cos(a),r*Math.sin(a));
+    ctx.fillStyle="#486774";ctx.fillRect(p.x,p.y,2,2);
+  }
+}
+function drawEntities(){
+  if(!sim)return;
+  if(sim.linkFx){
+    const pts=sim.linkFx.points;
+    ctx.globalAlpha=Math.max(0,Math.min(1,sim.linkFx.life*3));
+    for(let i=1;i<pts.length;i++)line(pts[i-1].x,pts[i-1].z,pts[i].x,pts[i].z,"#93fdf1",6);
+    if(pts.length===3)line(pts[2].x,pts[2].z,pts[0].x,pts[0].z,"#93fdf1",6);
+    ctx.globalAlpha=1;
+  }
+  for(const a of sim.anchors){
+    ring(a.x,a.z,.72,"#7bfae5",3);
+    disc(a.x,a.z,.13,"#b2ffe9");
+  }
+  for(const e of sim.enemies){
+    const color=e.type==="wisp"?"#c6a5ff":e.type==="sentry"?"#ffb589":"#f3d77e";
+    const p=screen(e.x,e.z),r=Math.max(10,e.radius*PX);
+    ctx.save();ctx.translate(p.x,p.y);
+    if(e.type==="sentry"){ctx.rotate(Math.PI/4);ctx.fillStyle=color;ctx.fillRect(-r*.7,-r*.7,r*1.4,r*1.4)}
+    else{ctx.beginPath();ctx.arc(0,0,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()}
+    ctx.restore();
+    if(e.mode==="windup")ring(e.x,e.z,e.type==="bell"?2.55:1.35,"#ff696c",3);
+    if(e.mode==="aim")line(e.x,e.z,e.targetX,e.targetZ,"#ff7674",2);
+    ctx.fillStyle="#172431";ctx.fillRect(p.x-r,p.y-r-9,r*2,4);
+    ctx.fillStyle="#8ae8d3";ctx.fillRect(p.x-r,p.y-r-9,r*2*Math.max(0,e.hp/e.maxHp),4);
+  }
+  for(const p of sim.projectiles)disc(p.x,p.z,p.owner==="player"?.16:.2,p.owner==="player"?"#9bfdec":"#ff8c8c");
+  const p=sim.player,angle=Math.atan2(input.aimZ-p.z,input.aimX-p.x),v=screen(p.x,p.z);
+  if(p.invuln>0&&Math.floor(sim.time*18)%2===0)ctx.globalAlpha=.55;
+  ctx.save();ctx.translate(v.x,v.y);ctx.rotate(angle);
+  ctx.fillStyle="#e9f8dc";ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-14,-12);ctx.lineTo(-7,0);ctx.lineTo(-14,12);ctx.closePath();ctx.fill();
+  ctx.restore();ctx.globalAlpha=1;
+  ring(p.x,p.z,.62,p.dashCooldown<=0?"#8fe9dc":"#526772",2);
+  const target=screen(input.aimX,input.aimZ);ctx.strokeStyle="#98dfda";ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(target.x,target.y,8,0,2*Math.PI);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(target.x-14,target.y);ctx.lineTo(target.x+14,target.y);ctx.moveTo(target.x,target.y-14);ctx.lineTo(target.x,target.y+14);ctx.stroke();
+}
+function syncHud(){
+  $("clock").textContent=(LAB_SECONDS-(sim?.time??0)).toFixed(1);
+  $("hp").textContent=sim?Math.ceil(sim.player.hp):100;
+  $("kills").textContent=sim?.kills??0;
+  $("shots").textContent=sim?.metrics.shots??0;
+  $("anchors").textContent=sim?.anchors.length??0;
+  $("links").textContent=sim?.metrics.links??0;
+  $("notice").textContent=sim?.paused?"已暂停 · 按 Esc 继续":
+    sim?.ended?"试炼已结束 · 右侧可切换模式": "WASD 移动 · 鼠标瞄准 · 左键射击 · Space 闪避 · Q 连线 · Esc 暂停";
+}
+function frame(now){
+  let dt=Math.min(.1,(now-prev)/1000);prev=now;
+  if(active&&sim&&!sim.paused&&!sim.ended){
+    accumulator+=dt;let n=0;
+    while(accumulator>=DT&&n<5){
+      sim.step(DT,input);input.dashPressed=false;input.linkPressed=false;
+      accumulator-=DT;n++;
+    }
+    if(n===5)accumulator=Math.min(accumulator,DT);
+    if(sim.ended)finish();
+  }
+  drawArena();drawEntities();syncHud();
+  requestAnimationFrame(frame);
+}
+syncButtons();requestAnimationFrame(frame);
+
+</script></body></html>
