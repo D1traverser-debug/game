@@ -2,15 +2,15 @@
 
 ## Runtime decision
 
-- Three.js r187, pinned and vendored under \`vendor/\`.
-- Use \`WebGLRenderer\`, not \`WebGPURenderer\`, for the first production route.
+- Three.js r187, pinned and vendored under `vendor/`.
+- Use `WebGLRenderer`, not `WebGPURenderer`, for the first production route.
 - Orthographic camera and fixed three-quarter view.
 - The simulation is a 2D XZ-plane model; Three.js is a presentation layer.
 - No mandatory runtime network dependency. The vendored Three.js build and its MIT license are included.
 
 ## Separation of concerns
 
-\`\`\`
+```
 DOM / UI
   ├─ Start, pause, upgrade, result screens
   └─ Accessibility and settings
@@ -34,7 +34,7 @@ Game Application
        ├─ Character / enemy models
        ├─ VFX and telegraphs
        └─ Camera / lighting
-\`\`\`
+```
 
 Simulation entities must not own Three.js meshes. Render objects subscribe to simulation state. This permits deterministic tests and an engine fallback without rewriting combat rules.
 
@@ -52,14 +52,14 @@ Simulation entities must not own Three.js meshes. Render objects subscribe to si
 ## Rendering and asset policy
 
 - Merge static geometry by material where practical.
-- Use \`InstancedMesh\` for repeated props and simple repeated effects.
+- Use `InstancedMesh` for repeated props and simple repeated effects.
 - Reuse geometries/materials; never allocate them every frame.
 - Pool projectiles, hit flashes, particles and damage numbers.
 - Use one main directional light plus ambient/hemi fill for the first scene.
 - Avoid dynamic shadow maps for every object; use baked/fake contact shadows initially.
 - Keep post-processing off until a measured visual need justifies its cost.
 - Cap render pixel ratio; do not blindly render at full devicePixelRatio on high-DPI displays.
-- Track \`renderer.info.render.calls\`, triangles, geometries and textures; track CPU frame time separately.
+- Track `renderer.info.render.calls`, triangles, geometries and textures; track CPU frame time separately.
 - Explicitly dispose GPU resources when a scene or asset set is unloaded.
 
 ## Performance acceptance

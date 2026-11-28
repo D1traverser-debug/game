@@ -19,8 +19,8 @@ The result must be a game, not just a concept document, screenshot, rendering de
 
 ## Non-negotiable boundaries
 
-1. Do not modify the existing game's \`index.html\`, source, docs or main branch for this project.
-2. Keep this project on its own development branch and under \`original-roguelite/\` until a separate repository is explicitly available or requested.
+1. Do not modify the existing game's `index.html`, source, docs or main branch for this project.
+2. Keep this project on its own development branch and under `original-roguelite/` until a separate repository is explicitly available or requested.
 3. Do not modify CAOS, its repository, Skills, prompts, configuration, branches or release.
 4. Do not treat an assistant hypothesis as an owner-approved preference.
 5. Do not expand content before the core combat loop passes its acceptance gate.

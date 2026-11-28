@@ -5,8 +5,8 @@ This is a concise, inspectable record of material decisions, alternatives, evide
 ## D-001 — Isolate the original game
 
 - **Status:** ACCEPTED
-- **Decision:** Work on branch \`original-roguelite/foundation\`, with all new material under \`original-roguelite/\`.
-- **Evidence:** Owner selected a new original game rather than continuing the existing game's mechanics. The branch was created from main commit \`cef566ae3e4fc2050077f8f211b3741982b21c4a\`.
+- **Decision:** Work on branch `original-roguelite/foundation`, with all new material under `original-roguelite/`.
+- **Evidence:** Owner selected a new original game rather than continuing the existing game's mechanics. The branch was created from main commit `cef566ae3e4fc2050077f8f211b3741982b21c4a`.
 - **Alternatives:** Modify existing game in place; create a separate repository; create an isolated branch and directory.
 - **Why selected:** Existing repo write permissions are available; a branch isolates work from main and preserves the existing game. A dedicated repository remains a later split option.
 - **Falsifier:** Any change to main or the original game's files; any requirement that cannot be isolated in the branch.
