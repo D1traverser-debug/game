@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, resolve, join } from "node:path";
+import { chromium } from "playwright";
+
+// Real browser I/O; no synthetic game-state injection or fake click handlers.
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const file=join(root,"dist/ASTRA_Realtime_AB_Lab.html");
+const url=pathToFileURL(file).href;
+await mkdir(join(root,"test-artifacts"),{recursive:true});
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext({offline:true,viewport:{width:1400,height:930},deviceScaleFactor:1});
+const page=await context.newPage();
+const problems=[],external=[];
+page.on("pageerror",e=>problems.push("pageerror: "+e.message));
+page.on("console",m=>{if(m.type()==="error")problems.push("console: "+m.text())});
+context.on("request",r=>{if(/^https?:/i.test(r.url()))external.push(r.url())});
+const count=async id=>Number(await page.locator("#"+id).innerText());
+try {
+  await page.goto(url,{waitUntil:"load"});
+  assert.equal(await page.title(),"ASTRA · Real-Time Gameplay A/B");
+  await page.locator("#layout").selectOption("sparse");
+  await page.locator('[data-variant="direct16"]').click();
+  assert.equal(await page.locator('[data-variant="direct16"]').getAttribute("aria-pressed"),"true");
+  await page.locator("#play").click();
+  assert.equal(await page.locator("#curtain").isVisible(),false);
+  assert.equal(await page.locator("#layout").isDisabled(),true);
+  const box=await page.locator("#field").boundingBox();
+  assert.ok(box,"canvas bounds missing");
+  await page.mouse.move(box.x+box.width*.75,box.y+box.height*.5);
+  await page.mouse.down();
+  await page.waitForTimeout(650);
+  await page.mouse.up();
+  assert.ok(await count("shots")>=1,"live pointer input did not spawn shots");
+  assert.equal(await count("anchors"),0,"direct-only variant should not mark");
+  await page.keyboard.press("KeyQ");
+  assert.equal(await count("links"),0,"direct-only variant should not link");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#curtain").isVisible(),true);
+  const before=await page.locator("#clock").innerText();
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator("#clock").innerText(),before,"pause advanced clock");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#curtain").isVisible(),false);
+  await page.waitForTimeout(240);
+  assert.notEqual(await page.locator("#clock").innerText(),before,"resume did not advance clock");
+  await page.locator("#stop").click();
+  assert.equal(await page.locator("#curtain").isVisible(),true);
+  assert.equal(await page.locator("#layout").isDisabled(),false);
+  assert.match(await page.locator("#scores").innerText(),/尚无结果/);
+  await page.locator('[data-variant="current"]').click();
+  await page.locator("#layout").selectOption("cluster");
+  await page.locator("#play").click();
+  assert.match(await page.locator("#mode-label").innerText(),/STARLINE/);
+  await page.mouse.move(box.x+box.width*.75,box.y+box.height*.5);
+  await page.mouse.down();
+  await page.waitForTimeout(600);
+  await page.mouse.up();
+  assert.ok(await count("shots")>=1,"starline shot input missing");
+  await page.locator("#restart").click();
+  assert.equal(await count("shots"),0,"restart failed to reset shot telemetry");
+  assert.equal(await page.locator("#clock").innerText(),"30.0");
+  await page.screenshot({path:join(root,"test-artifacts/realtime-ab.png")});
+  assert.deepEqual(external,[],"offline document used HTTP network");
+  assert.deepEqual(problems,[],"browser runtime errors");
+  console.log(JSON.stringify({scope:"scoped real Chromium offline input",file,controls:"PASS",pause:"PASS",
+    restart:"PASS",variants:"PASS",external,problems,ownerPreference:"NOT_TESTED"}));
+} finally {
+  await context.close();await browser.close();
+}
