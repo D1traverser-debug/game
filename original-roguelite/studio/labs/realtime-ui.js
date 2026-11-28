@@ -41,7 +41,7 @@ function begin(){
   sim=new RealtimeTrial(LAB_SEED,selected,layout);
   sim.start();
   active=true;reported=false;accumulator=0;prev=performance.now();
-  resetInput();syncButtons();$("curtain").hidden=true;
+  resetInput();syncButtons();syncHud();$("curtain").hidden=true;
   canvas.focus({preventScroll:true});
 }
 function finish(){
